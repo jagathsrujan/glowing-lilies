@@ -53,9 +53,9 @@
     }
   }
 
-  #gaze { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(148.5vw,148.5vh); opacity:0; pointer-events:none; }
+  #gaze { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(116vw,138vh,1280px); opacity:0; pointer-events:none; }
   main.intro #gaze { transition:none }
-  main.reveal #gaze { opacity:.92 }
+  main.reveal #gaze { opacity:.94 }
   main.reveal .flower,main.reveal #garden { opacity:.055 }
   @media(prefers-reduced-motion:no-preference) {
     canvas { transition:opacity .8s ease }
@@ -605,9 +605,8 @@
       const t=max(0,(now-start)/1000);
       if(opening && scene.classList.contains('intro')) {
         if(t<4.35) {
-          gaze.style.opacity=.94*clamp(t/.32)*clamp((4.35-t)/.7);
-          const lid=clamp((t-.84)/.55)*clamp((2.24-t)/.72);
-          blink(lid,t);
+          gaze.style.opacity=.96*clamp(t/.45)*clamp((4.35-t)/.75);
+          blink(clamp(t/.85),t);
         } else resetEyes();
       }
       if(opening && t<2.55) {
@@ -679,66 +678,135 @@
     play(first);
   }
   const gaze=document.querySelector('#gaze');
-  gaze.width=2520; gaze.height=2160;
+  gaze.width=2400; gaze.height=1040;
   const ink=gaze.getContext('2d');
-  const atlas=surface(24*32,nameText.length*32), pen=atlas.getContext('2d');
-  typography(pen,23);
-  for(let i=1;i<24;i++){
-    pen.fillStyle=tones[Math.min(10,Math.floor(i*.49))];
-    pen.shadowColor=pen.fillStyle;pen.shadowBlur=4;
-    for(let k=0;k<nameText.length;k++) pen.fillText(nameText[k],i*32+16,k*32+16);
+  const eyeRamp=' .,:;-~=+*#%@';
+  const eyeArt=[
+    '                                           .........,,,,,,,,,,,,,,,,,,,,,,..........',
+    '                                  ....,,,,,::::::;;;;;;;;;;;;;;;;;;;;;;;;::::::,,,,,,,,,,.......',
+    '                           ...,,,::::;;;;;-----~~~~~~~~~~~~~~----------------;;;;;;;::::::::,,,,,,.....',
+    '                      ...,,:::;;--~~~~~~~=================~~~~~~~~~~~~~~~~-------;;;;---;;;;;;;;:::::,,,....',
+    '                  ...,:::;---~~==+===++++++++++++++=======~~~~~~~~~~~~~~~~~-----:%@~:-------------;;;;::::,,,...',
+    '               ..,,:;;---~==+++*+***++++++++++++++=========~~~~~~~~~~=~~~~~~----:@@;;-------------------;;;::,,,...',
+    '            ..,,::;-~-~=++****##**+++++**+++++=++=========~~==~~~~~~~~~~~~~~~--:%@%;-----------~~~~~~~~~~--;;;:::,,...',
+    '          ..,,:;;-~~-~**#####**++========-=+===========~=~~~~==~~~~~~~~~~~~--~-;#@~;----------~~~~~~~~~~~~---;:::,,,,....',
+    '        ..,,:;;--~~=+*##%%#*=--;;;;;;;;;::::::;;-~~----~~~~~~~~~~~~~~~---~--~~--;;--------------~~~~~~~~----;:,....',
+    '      ..,,::;;---=+*****=~~--;:::.  .  ..      ..,:::::;;--------------------~~-~~-----------------;;::::.. ...',
+    '     ..,,::;--~=+*+==-:. ,,...,:,,....   ..        ...,:::;;;--;;;-----------~~--------------;;;:,,,.. ..  ...... ....... ',
+    '    ..,,:;;--~=+~;::;----==~~~----;::,..    ...   .,,..,:::::,,,,:::;---------------------;:::,,,,,,........,,:;;;--;;;:,..',
+    '   ..,,::;--==-:,:;-~=*%@%#***+=~~~~-;;;:,,,,,... .,:,.,:::::,,,:,:::;------------------;;;:,,,,,,,....,,,,,,:;;;-----;;;:.',
+    '   ..,,:;;-~-.  ;~~=*#%#*+++===~~---;;;:::::::;;;;::::::::;;;;:::,,:;;-----------------;;;;;:::::,,..  ..,,,,,::;----;;;;:.',
+    '   ..,,:;;-;:;~++*******+++===~-;:,.,...         .,:;;;;;--------------~~~~~~~---------;;;;;;;;:,.     ..,,,,,,.:::-;;;;;, ..',
+    '   ..,,:;;--~===+++**++====-:,.,,;;;;;:::.           ,:;;------~~~~~~~~~~~~~~-------;;;;;;;;:.        .......,,,,..:;;;;:  ..',
+    '    .,,::;---~~===++++==-;..:~*%#+--:..                .;-;----~~~~~~===~~~~~-----;;;;:;;;:.               .   .,,,:::::,..',
+    '    ..,,:;;---~~~===~-;, ,~*@@@=,              .   .     ,;--~~~~~========~~~----;;;;:::,.                 ~+-,. ..,::::,.',
+    '     ..,,:;;;---~~-;:,:-+*+~:     +: :         ,-:        ,:-~~~===========~~---;;;;;:,.    ..  ..      ;  -*#+:, .....,.',
+    '       .,,::;;;----~~~--:,    -%#@@:=,      .,  ~~;,       ,--~============~~---;;;::,.   ...,. .      .=  =**=:;::::,,,.',
+    '        ..,,::;;;--~--:,.,-=@@@@@@@-.       .. :~--;,      .;-~===++++++===~----;;::,,.  ..,,::.    . .:~ -*++;::::::,,.',
+    '          ...,,::;;;;-~~~++=*@@@%%@%          ,=~=~:,.     .-~==+******+++=~----;;::,,..,,,,:;;;,  .     -*++~::,,,,,...',
+    '             ...,,::;-~~--~~;=%%@@@@@=       :=~-;,..      .-=+***#%%%#**+=~----;:::,,,..  ...,::;,  ,:-=+~-;,,,,,,...',
+    '                ...,,:;-;;;-=~;-~~~+#%#;,,,:;;,.           .;*###%%@@%##**+=~---;:::,,,    ....,,,:::;;;:,.........',
+    '                    ...,::::;;---:,,,,,::::,,,.,,:,,,.. ...,~#%%%%%%@@@%#*+=~--;;::,,,,,,,,,,,,,,,,,,..........',
+    '                        ...,,,,::::;;:,,,,,,,,,,,,,,... .::-=##%%%%@@@@%%#+==~-;;::,,,,,,......,,,,,,.....',
+    '                             .....,,,,,,,,,,,,,,,.......,:;-=***########*+=~~-;::,,,,,,,............',
+    '                                      ........... .....,,:;;--~~========~--;;:,,.........',
+    '                                                    .....,,,,::::::::::::,,,,...'
+  ];
+  const eyeCols=132, eyeRows=eyeArt.length;
+  const atlas=surface(eyeRamp.length*32,2*32), pen=atlas.getContext('2d');
+  typography(pen,24);
+  for(let i=1;i<eyeRamp.length;i++){
+    const ch=eyeRamp[i];
+    const rose=tones[min(10,floor((i/(eyeRamp.length-1))*11))];
+    pen.fillStyle=rose; pen.shadowColor=rose; pen.shadowBlur=i>8?6:3;
+    pen.fillText(ch,i*32+16,16);
+    const gold=i>=11?'#fff6bd':'#ffda8e';
+    pen.fillStyle=gold; pen.shadowColor=gold; pen.shadowBlur=7;
+    pen.fillText(ch,i*32+16,48);
   }
-  // Two soft, closed lids. Each letter follows the same arc as the lashes.
   const strands=[];
-  function stitch(x,y,bend,light,size,index){
-    strands.push({x,y,bend,light,size,letter:index%6,
-      release:2.38+Math.random()*.64,
-      vx:x*.82+(Math.random()-.5)*1000,vy:(Math.random()-.56)*1530,
-      phase:Math.random()*TAU});
+  const eyeMist=surface(eyeCols,eyeRows), eyeBrush=eyeMist.getContext('2d');
+  const cellW=13.4, cellH=22.4;
+  const originX=(gaze.width-eyeCols*cellW)/2, originY=(gaze.height-eyeRows*cellH)/2;
+  seed=42071;
+  for(let r=0;r<eyeRows;r++){
+    const line=eyeArt[r];
+    for(let c=0;c<line.length;c++){
+      const lvl=eyeRamp.indexOf(line[c]);
+      if(lvl<=0) continue;
+      const x=originX+(c+.5)*cellW-gaze.width/2;
+      const y=originY+(r+.5)*cellH-gaze.height/2;
+      const nx=(c+.5)/eyeCols-.5, ny=(r+.5)/eyeRows-.5;
+      const dist=Math.hypot(nx*1.25,ny*1.5);
+      const isBindi=r>=4 && r<=7 && c>=77 && c<=86 && lvl>=8;
+      const isSpark=isBindi || lvl>=11;
+      const tone=isBindi?'#fff1a3':tones[min(10,floor((lvl/(eyeRamp.length-1))*11))];
+      eyeBrush.fillStyle=tone; eyeBrush.fillRect(c,r,1,1);
+      strands.push({
+        x,y,lvl,gold:isBindi?1:0,spark:isSpark,dist,
+        enter:dist*.55+range(0,.12),
+        release:2.32+dist*.42+range(0,.34),
+        vx:x*.95+range(-420,420),
+        vy:y*.95+range(-360,260),
+        phase:range(0,TAU)
+      });
+    }
   }
-  for(const side of [-1,1]){
-    function lidPoint(u,length,shade,size,i) {
-      const arch=1-u*u;
-      const x=side*(348+222*u+length*(.57+u*.56));
-      const y=64*arch-26*u-45+length*(1-.64*u);
-      stitch(x,y,47*arch+length*.15,shade,size,i);
-    }
-    for(let i=0;i<=36;i++){
-      const u=side*(i/18-1);
-      lidPoint(u,0,12+6*(1-u*u),32,i);
-      if(i>3 && i<33) lidPoint(u,10,6,21,i);
-    }
-    for(let k=0;k<8;k++){
-      const u=.98-k*.145;
-      const count=8-Math.floor(k*.65);
-      for(let j=1;j<count;j++) lidPoint(u+.001*j*j,j*11,15-j*1.4,26-j,j+k);
-    }
-    for(let j=0;j<3;j++)for(let i=0;i<5;i++)
-      stitch(side*(412+j*36-i*6),88+i*9-5*j,3,7-i*.7,21,i+j);
+  const eyeAura=surface(gaze.width,gaze.height), auraCtx=eyeAura.getContext('2d');
+  for(const [wA,hA,a] of [[36,14,.16],[16,7,.12]]){
+    const soft=surface(wA,hA), sctx=soft.getContext('2d');
+    sctx.imageSmoothingQuality='high';
+    sctx.drawImage(eyeMist,0,0,wA,hA);
+    auraCtx.globalAlpha=a;
+    auraCtx.drawImage(soft,originX-90,originY-60,eyeCols*cellW+180,eyeRows*cellH+120);
   }
+  auraCtx.globalAlpha=1;
+  auraCtx.globalCompositeOperation='destination-in';
+  auraCtx.save();
+  auraCtx.translate(gaze.width/2,gaze.height/2);
+  auraCtx.scale(1, (eyeRows*cellH+80)/(eyeCols*cellW+140));
+  const auraR=(eyeCols*cellW+140)/2;
+  const feather=auraCtx.createRadialGradient(0,0,auraR*.35,0,0,auraR);
+  feather.addColorStop(0,'#fff');
+  feather.addColorStop(.72,'rgba(255,255,255,.55)');
+  feather.addColorStop(1,'rgba(255,255,255,0)');
+  auraCtx.fillStyle=feather;
+  auraCtx.fillRect(-auraR,-auraR,auraR*2,auraR*2);
+  auraCtx.restore();
+  auraCtx.globalCompositeOperation='source-over';
   let prior=-1;
   function blink(amount,time=0){
-    const progress=amount*amount*(3-2*amount);
-    const state=progress+max(0,time-2.36);
+    const resting=time===0;
+    const state=resting?-2:Math.round(time*60);
     if(prior===state) return;
     prior=state;
     ink.clearRect(0,0,gaze.width,gaze.height);
+    const auraFade=resting?1:clamp(time/.65)*clamp((3.7-time)/1.1);
+    if(auraFade>0){
+      ink.globalAlpha=auraFade;
+      ink.drawImage(eyeAura,0,0);
+    }
     ink.globalCompositeOperation='lighter';
     for(const p of strands){
-      const f=clamp((time-p.release)/1.32);
+      const appear=resting?1:clamp((time-p.enter)/.42);
+      if(appear<=0) continue;
+      const f=resting?0:clamp((time-p.release)/1.28);
+      if(f>=1) continue;
       const drift=f*f*(2-f);
-      const x=1260+p.x+p.vx*drift+65*f*sin(p.phase+5*f);
-      const y=1080+p.y+p.bend*progress+p.vy*drift;
-      const size=p.size*(1+.46*f);
-      ink.globalAlpha=1-f;
-      ink.drawImage(atlas,Math.round(p.light)*32,p.letter*32,32,32,x-size/2,y-size/2,size,size);
+      const lift=(1-appear)**2;
+      const x=gaze.width/2+p.x*(1-.08*lift)+p.vx*drift+48*f*sin(p.phase+4.5*f);
+      const y=gaze.height/2+p.y*(1-.08*lift)-18*lift+p.vy*drift;
+      const size=25*(1+.38*f);
+      const glint=resting?1:(p.spark?(.88+.18*sin(time*4.2+p.phase)):1);
+      ink.globalAlpha=clamp(appear*(1-f)*glint);
+      ink.drawImage(atlas,p.lvl*32,p.gold*32,32,32,x-size/2,y-size/2,size,size);
     }
     ink.globalAlpha=1;
     ink.globalCompositeOperation='source-over';
   }
-  blink(0);
+  blink(1,0);
   function resetEyes(){
-    blink(0);
+    blink(1,0);
     gaze.style.removeProperty('opacity');
     scene.classList.remove('intro');
   }
@@ -750,7 +818,7 @@
     hide=setTimeout(()=>scene.classList.remove('reveal'),4800);
   }
   scene.tabIndex=0;
-  scene.setAttribute('aria-label','anjali. Tap the bouquet or press Enter for a hidden smile.');
+  scene.setAttribute('aria-label','anjali. Tap the bouquet or press Enter to reveal her eyes.');
   scene.addEventListener('click',e=>{if(!note.contains(e.target)) reveal()});
   scene.addEventListener('keydown',e=>{
     if(e.target===scene && e.key==='Enter') reveal();
