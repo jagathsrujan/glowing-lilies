@@ -606,7 +606,7 @@
       if(opening && scene.classList.contains('intro')) {
         if(t<5.55) {
           gaze.style.opacity=.96*clamp(t/.48)*clamp((5.55-t)/.75);
-          blink(clamp(t/.85),t);
+          blink(blinkPulse(t,1.05,.13,.05,.22),t);
         } else resetEyes();
       }
       if(opening && t<2.55) {
@@ -736,6 +736,25 @@
     eyeView.scale=min(width*.90/artW,height*.46/artH);
     prior=-1;
   }
+  const eyeSockets=[
+    {c0:40,rx:16.5,top:14.3,topArc:4.4,bot:21.8,botArc:2.9},
+    {c0:104,rx:15.0,top:14.8,topArc:4.0,bot:21.4,botArc:2.6}
+  ];
+  function socketBounds(s,c){
+    const u=(c-s.c0)/s.rx;
+    if(abs(u)>=1) return null;
+    const u2=u*u;
+    return {u,top:s.top+s.topArc*u2,bot:s.bot-s.botArc*u2};
+  }
+  function blinkPulse(t,start,closeDur=.13,holdDur=.05,openDur=.22){
+    const dt=t-start;
+    if(dt<=0) return 0;
+    if(dt<closeDur){ const p=dt/closeDur; return .5-.5*cos(PI*p); }
+    if(dt<closeDur+holdDur) return 1;
+    const op=(dt-closeDur-holdDur)/openDur;
+    if(op<1) return .5+.5*cos(PI*op);
+    return 0;
+  }
   seed=42071;
   for(let r=0;r<eyeRows;r++){
     const line=eyeArt[r];
@@ -756,8 +775,19 @@
       const dist=Math.hypot((u-.5)*1.25,(v-.5)*1.5);
       const baseAngle=Math.atan2(y,x)+range(-1.45,1.45);
       const speed=range(.34,1.18);
+      let eyeSlot=-1, browDip=0;
+      for(const s of eyeSockets){
+        const b=socketBounds(s,c+.5);
+        if(b){
+          if(r+.5>=b.top-.4 && r+.5<=b.bot+.4){
+            eyeSlot=clamp((r+.5-b.top)/max(.5,b.bot-b.top));
+          } else if(r+.5<b.top && r>=8){
+            browDip=max(browDip,(1-b.u*b.u)*clamp((r-7)/6));
+          }
+        }
+      }
       strands.push({
-        x,y,lvl,gold:isBindi?1:0,spark:isSpark,
+        x,y,lvl,gold:isBindi?1:0,spark:isSpark,eyeSlot,browDip,
         edge:isBindi?1:clamp(edge*1.15),
         enter:dist*.50+range(0,.18),
         release:2.08+range(0,1.12)+dist*.18,
@@ -774,7 +804,8 @@
   let prior=-1;
   function blink(amount,time=0){
     const resting=time===0;
-    const state=resting?-2:Math.round(time*60);
+    const b=clamp(amount);
+    const state=resting?-10-Math.round(b*200):Math.round(time*60)+Math.round(b*200)*10000;
     if(prior===state) return;
     prior=state;
     const {w:vw,h:vh,ratio,cx,cy,scale}=eyeView;
@@ -797,21 +828,75 @@
       if(appear<=0) continue;
       const f=resting?0:clamp((time-p.release)/p.dur);
       if(f>=1) continue;
+      let lidVis=1;
+      if(p.eyeSlot>=0 && b>0){
+        lidVis=clamp((p.eyeSlot-(b*1.12-.10))/.22);
+        if(lidVis<=0) continue;
+      }
       const ease=1-(1-f)**3;
       const lift=(1-appear)**2;
       const travel=span*ease;
+      const dip=p.browDip*b*4.5*scale*(1-ease);
       const px=cx+p.x*scale*(1-.07*lift)+p.dx*travel+sin(p.phase+f*p.freq)*p.swirlX*ease;
-      const py=cy+p.y*scale*(1-.07*lift)-14*scale*lift+p.dy*travel+cos(p.phase*1.3+f*p.freq*.85)*p.swirlY*ease;
+      const py=cy+p.y*scale*(1-.07*lift)-14*scale*lift+dip+p.dy*travel+cos(p.phase*1.3+f*p.freq*.85)*p.swirlY*ease;
       const size=baseSize*(1+.48*ease);
       const fade=resting?1:((1-f)**1.7);
       const glint=resting?1:(p.spark?(.88+.18*sin(time*4.2+p.phase)):1);
-      ink.globalAlpha=clamp(p.edge*appear*fade*glint);
+      ink.globalAlpha=clamp(p.edge*appear*fade*glint*lidVis);
       ink.drawImage(atlas,p.lvl*32,p.gold*32,32,32,px-size/2,py-size/2,size,size);
+    }
+    if(b>.03){
+      const lidAlpha=clamp(b*1.35)*(resting?1:clamp(time/.5)*clamp((2.25-time)/.35));
+      if(lidAlpha>0){
+        for(const s of eyeSockets){
+          const cStart=ceil(s.c0-s.rx+1), cEnd=floor(s.c0+s.rx-1);
+          for(let c=cStart;c<=cEnd;c++){
+            const sb=socketBounds(s,c+.5);
+            if(!sb) continue;
+            const arch=1-sb.u*sb.u;
+            const rLid=lerp(sb.top,sb.bot-.25*arch,b);
+            const lx=cx+(((c+.5)/eyeCols-.5)*artW)*scale;
+            const ly=cy+((rLid/eyeRows-.5)*artH)*scale;
+            const edgeFade=clamp(arch*2.2);
+            // Soft closed-lid skin sheen just above the sweeping lash line
+            for(let k=1;k<=3;k++){
+              const rSkin=rLid-k*.95;
+              if(rSkin<sb.top-.2) break;
+              const sy=cy+((rSkin/eyeRows-.5)*artH)*scale;
+              ink.globalAlpha=lidAlpha*edgeFade*.34*(1-k*.22);
+              ink.drawImage(atlas,3*32,0,32,32,lx-baseSize*.46,sy-baseSize*.46,baseSize*.92,baseSize*.92);
+            }
+            // Sweeping luminous lash line
+            const lashLvl=arch>.45?7:5;
+            ink.globalAlpha=lidAlpha*edgeFade*.85;
+            ink.drawImage(atlas,lashLvl*32,0,32,32,lx-baseSize*.5,ly-baseSize*.5,baseSize,baseSize);
+          }
+        }
+      }
     }
     ink.restore();
   }
+  let revealFrame=0;
+  function stopRevealBlink(){
+    cancelAnimationFrame(revealFrame);
+    revealFrame=0;
+  }
+  function startRevealBlink(){
+    stopRevealBlink();
+    if(still.matches){ blink(0,0); return; }
+    const t0=performance.now();
+    function step(now){
+      if(!scene.classList.contains('reveal')){ revealFrame=0; return; }
+      const rt=(now-t0)/1000;
+      const b=max(blinkPulse(rt,.85,.13,.05,.22),blinkPulse(rt,3.15,.13,.05,.22));
+      blink(b,0);
+      revealFrame=requestAnimationFrame(step);
+    }
+    revealFrame=requestAnimationFrame(step);
+  }
   function resetEyes(){
-    blink(1,0);
+    stopRevealBlink();
+    blink(0,0);
     gaze.style.removeProperty('opacity');
     scene.classList.remove('intro');
   }
@@ -819,8 +904,13 @@
   function reveal(){
     if(scene.classList.contains("intro")) return;
     clearTimeout(hide);
-    scene.classList.toggle('reveal');
-    hide=setTimeout(()=>scene.classList.remove('reveal'),4800);
+    const shown=scene.classList.toggle('reveal');
+    if(shown){
+      startRevealBlink();
+      hide=setTimeout(()=>{scene.classList.remove('reveal');stopRevealBlink();},4800);
+    } else {
+      stopRevealBlink();
+    }
   }
   scene.tabIndex=0;
   scene.setAttribute('aria-label','anjali. Tap the bouquet or press Enter to reveal her eyes.');
