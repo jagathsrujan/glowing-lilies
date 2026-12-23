@@ -53,7 +53,7 @@
     }
   }
 
-  #gaze { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(116vw,138vh,1280px); opacity:0; pointer-events:none; }
+  #gaze { inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
   main.intro #gaze { transition:none }
   main.reveal #gaze { opacity:.94 }
   main.reveal .flower,main.reveal #garden { opacity:.055 }
@@ -604,8 +604,8 @@
     function tick(now) {
       const t=max(0,(now-start)/1000);
       if(opening && scene.classList.contains('intro')) {
-        if(t<4.35) {
-          gaze.style.opacity=.96*clamp(t/.45)*clamp((4.35-t)/.75);
+        if(t<5.55) {
+          gaze.style.opacity=.96*clamp(t/.48)*clamp((5.55-t)/.75);
           blink(clamp(t/.85),t);
         } else resetEyes();
       }
@@ -667,6 +667,7 @@
     garden.width=Math.round(width*ratio); garden.height=Math.round(height*ratio);
     const ctx=garden.getContext('2d');
     ctx.scale(unit*ratio,unit*ratio); ctx.translate(width/(2*unit),0);
+    resizeEyes(width,height,ratio);
     stems(ctx,points,end,grid);
     heads.length=0;
     flowers.forEach((canvas,id)=>{
@@ -678,41 +679,40 @@
     play(first);
   }
   const gaze=document.querySelector('#gaze');
-  gaze.width=2400; gaze.height=1040;
   const ink=gaze.getContext('2d');
   const eyeRamp=' .,:;-~=+*#%@';
   const eyeArt=[
-    '                                           .........,,,,,,,,,,,,,,,,,,,,,,..........',
-    '                                  ....,,,,,::::::;;;;;;;;;;;;;;;;;;;;;;;;::::::,,,,,,,,,,.......',
-    '                           ...,,,::::;;;;;-----~~~~~~~~~~~~~~----------------;;;;;;;::::::::,,,,,,.....',
-    '                      ...,,:::;;--~~~~~~~=================~~~~~~~~~~~~~~~~-------;;;;---;;;;;;;;:::::,,,....',
-    '                  ...,:::;---~~==+===++++++++++++++=======~~~~~~~~~~~~~~~~~-----:%@~:-------------;;;;::::,,,...',
-    '               ..,,:;;---~==+++*+***++++++++++++++=========~~~~~~~~~~=~~~~~~----:@@;;-------------------;;;::,,,...',
-    '            ..,,::;-~-~=++****##**+++++**+++++=++=========~~==~~~~~~~~~~~~~~~--:%@%;-----------~~~~~~~~~~--;;;:::,,...',
-    '          ..,,:;;-~~-~**#####**++========-=+===========~=~~~~==~~~~~~~~~~~~--~-;#@~;----------~~~~~~~~~~~~---;:::,,,,....',
-    '        ..,,:;;--~~=+*##%%#*=--;;;;;;;;;::::::;;-~~----~~~~~~~~~~~~~~~---~--~~--;;--------------~~~~~~~~----;:,....',
-    '      ..,,::;;---=+*****=~~--;:::.  .  ..      ..,:::::;;--------------------~~-~~-----------------;;::::.. ...',
-    '     ..,,::;--~=+*+==-:. ,,...,:,,....   ..        ...,:::;;;--;;;-----------~~--------------;;;:,,,.. ..  ...... ....... ',
-    '    ..,,:;;--~=+~;::;----==~~~----;::,..    ...   .,,..,:::::,,,,:::;---------------------;:::,,,,,,........,,:;;;--;;;:,..',
-    '   ..,,::;--==-:,:;-~=*%@%#***+=~~~~-;;;:,,,,,... .,:,.,:::::,,,:,:::;------------------;;;:,,,,,,,....,,,,,,:;;;-----;;;:.',
-    '   ..,,:;;-~-.  ;~~=*#%#*+++===~~---;;;:::::::;;;;::::::::;;;;:::,,:;;-----------------;;;;;:::::,,..  ..,,,,,::;----;;;;:.',
-    '   ..,,:;;-;:;~++*******+++===~-;:,.,...         .,:;;;;;--------------~~~~~~~---------;;;;;;;;:,.     ..,,,,,,.:::-;;;;;, ..',
-    '   ..,,:;;--~===+++**++====-:,.,,;;;;;:::.           ,:;;------~~~~~~~~~~~~~~-------;;;;;;;;:.        .......,,,,..:;;;;:  ..',
-    '    .,,::;---~~===++++==-;..:~*%#+--:..                .;-;----~~~~~~===~~~~~-----;;;;:;;;:.               .   .,,,:::::,..',
-    '    ..,,:;;---~~~===~-;, ,~*@@@=,              .   .     ,;--~~~~~========~~~----;;;;:::,.                 ~+-,. ..,::::,.',
-    '     ..,,:;;;---~~-;:,:-+*+~:     +: :         ,-:        ,:-~~~===========~~---;;;;;:,.    ..  ..      ;  -*#+:, .....,.',
-    '       .,,::;;;----~~~--:,    -%#@@:=,      .,  ~~;,       ,--~============~~---;;;::,.   ...,. .      .=  =**=:;::::,,,.',
-    '        ..,,::;;;--~--:,.,-=@@@@@@@-.       .. :~--;,      .;-~===++++++===~----;;::,,.  ..,,::.    . .:~ -*++;::::::,,.',
-    '          ...,,::;;;;-~~~++=*@@@%%@%          ,=~=~:,.     .-~==+******+++=~----;;::,,..,,,,:;;;,  .     -*++~::,,,,,...',
-    '             ...,,::;-~~--~~;=%%@@@@@=       :=~-;,..      .-=+***#%%%#**+=~----;:::,,,..  ...,::;,  ,:-=+~-;,,,,,,...',
-    '                ...,,:;-;;;-=~;-~~~+#%#;,,,:;;,.           .;*###%%@@%##**+=~---;:::,,,    ....,,,:::;;;:,.........',
-    '                    ...,::::;;---:,,,,,::::,,,.,,:,,,.. ...,~#%%%%%%@@@%#*+=~--;;::,,,,,,,,,,,,,,,,,,..........',
-    '                        ...,,,,::::;;:,,,,,,,,,,,,,,... .::-=##%%%%@@@@%%#+==~-;;::,,,,,,......,,,,,,.....',
-    '                             .....,,,,,,,,,,,,,,,.......,:;-=***########*+=~~-;::,,,,,,,............',
-    '                                      ........... .....,,:;;--~~========~--;;:,,.........',
-    '                                                    .....,,,,::::::::::::,,,,...'
+    "                                    .......................................,,,,,,...........................",
+    "                    .......................................,,,,,,,,,,,,,,::::::,,,,,,,,,,,,,,,,,,,,,................",
+    "                 ........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,::::::::::::::::::::::::::::::,,,,,,,,,,,,................",
+    "               ......,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,::::::::::::::;;;;;;;;;;;;;:::;;;;;;:::::::::::,,,,,,,,,,............",
+    "             ....,,,,,,,::::::::::::::::::::::::::::::::::::::;;;;;;;;-----------:+%~:;;;;;;;;;;;;:::::::::,,,,,,,,,,.......",
+    "           ...,,,,:::::::::;;;;;;;;;;;:;:::;;;;;;;;;;;;;;;;;;;;;;;;----~---------:#@-:-;---;;;;;;;;;;;::::::::,,,,,,,,,,,.,.",
+    "         ..,,,,,::::::;::;;;;;----;;;;;;;--;;;;;;;;;;;;;;;;;;;---------~----~~~~;*@@------------;;;;;;;;;;;::::::::,,,,,,,,.",
+    "       ...,,,::::::;;;;:;--------;;;;;;;;;;:;;;;;;;;;;;;-------------------~~~~~-=%~;-------------;-;;;;;;;;;::,,,,,,,,,,,,.",
+    "      ..,,,::::::;;;;;--~~~~~-;::,,,,,,,,,,,....,,:;;;;;;;;------------------~~~~-;-----------------;;;;;:::,,....        ..  .",
+    "     ..,,,:::::;;;;;----;;:::,,:,,,   ..           ..,,,::::;;;;--------------~~-~~-----------;;;;:::,,...           ......  ....",
+    "     ..,,::::;;;;--~;:::,. .,,,.,:::,,..       ...   ....,:::::::::;;;;--------------------;;;;::,,,.... . .......,,,,,,,........",
+    "     .,,:::;;;;---:,,,,:;~=++=+=~~~--;;:,,........  .,,..,::::,,,,,:::;;-----------------;;;,,,,,,,,.......,,,::;;;-;;;;;:,......",
+    "     .,,::;;;;-;,  ::;-~+**++====~~~~----;;;::::::,,,,:,,,::::::::,,::;;----------------;;;;::,,,,,,,...,,,,,,::;;;;;;;;;-, .....",
+    "    ..,,:;;;;;:,.:;~~~=+++=======~--:::,,,...,,,,,,::;;;:;;;;-;;;;;;;;;----------------;;;;;;:;;::,.     .,,,,,,:;:;;;;;-;.......",
+    "    ..,,:;;;;;;-~~~~~========~-;:,,::,::,,,           ,:;;;-------------~~~~--------;;;;;;:;;;,.       ..,,,,,:,,,.:;;;;;, ......",
+    "    ..,,:;;;-------~~~~=~~~-:.,:-+*+~~-::,.              :;;;-------~~~~~~~~~-----;;;;;:;;;;,                  .,,,,:;;;:,.......",
+    "    ..,,:;;---------~~~-;:..:~#@@#-.             .   .    .:;;----~~~~~~~~~~~---;;;;:::::,.                ,=~:.  ,,:::;:.........",
+    "    ..,,:;;----------;:,,:-=+=-.    ~; ;         ,;,        ,;-------~~~~~-----;;;:::::,.    ..  .      .: .+**~,. .,,,::........",
+    "    ..,,:;;---------;;---;:,    :*%%@-~;      ., .~-;,       ,;;-------------;;;;::::,,.   ...,. .      ;~ :+++;:;;:;:::,........",
+    "     .,,::;;;-----------;,,.;-*%%%%%%=        .  ;---:.      .:;;-----------;;::::::,,..  ..,,::.   .. .;:.+++=:;;;;;;;;: ......",
+    "     ..,,:;;;;;;;--;--;;-~-~=~-+#####%:         :~-~;,.      .:;;;------;;;;;:::::,,,....,,..,:;:,       ,=+==;:::;;;;;;,  .....",
+    "     ..,,:::;;;;;;;;;;;-~=------==+**##*:     .;-;:,         .:;;;;;---;;;;::::,:,,,.....      .,,:,.,:;~=~--:,,::;;;;;;,  ....",
+    "     ...,,:::::::;;;;;;;-~~;;;~~;;;;::;-~;,:,,,,.    ..      .:;;;;;;;;;;;::::,,,,,.....    .......,,,,:,,..,,,,::::::::,",
+    "      ..,,,::::::::::::::;--;;;;;--;,,,,..,,.......,...    ..,:;;;:::;;;;::::,,,,,..............,,,,,,,,,,,,,:::::::::::,",
+    "      ...,,,,,,:::::::::::::;;;;;;;;;;;:,,,,,.........    ..,,::::::::::::::,,,,..................,,,,,,::::,,,,,,,::,:,,",
+    "       ...,,,,,,,,,,,,,,,,,:::::::::::::,,,,,........    ..,,,::::::::::::,,,,,.....................,,,,,,,,,,,,,,,,,,,,.",
+    "        .....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.....    ......,,,,,,,,,,,,,,,,,,,,...........................,,,,,,,,,,,,,,,.",
+    "          ....................................................,,,,,,,,,,,,........            ...........................",
+    "                        .........                          ........"
   ];
-  const eyeCols=132, eyeRows=eyeArt.length;
+  const eyeCols=136, eyeRows=eyeArt.length;
   const atlas=surface(eyeRamp.length*32,2*32), pen=atlas.getContext('2d');
   typography(pen,24);
   for(let i=1;i<eyeRamp.length;i++){
@@ -720,91 +720,96 @@
     const rose=tones[min(10,floor((i/(eyeRamp.length-1))*11))];
     pen.fillStyle=rose; pen.shadowColor=rose; pen.shadowBlur=i>8?6:3;
     pen.fillText(ch,i*32+16,16);
-    const gold=i>=11?'#fff6bd':'#ffda8e';
+    const gold=i>=10?'#fff6bd':'#ffda8e';
     pen.fillStyle=gold; pen.shadowColor=gold; pen.shadowBlur=7;
     pen.fillText(ch,i*32+16,48);
   }
   const strands=[];
-  const eyeMist=surface(eyeCols,eyeRows), eyeBrush=eyeMist.getContext('2d');
-  const cellW=13.4, cellH=22.4;
-  const originX=(gaze.width-eyeCols*cellW)/2, originY=(gaze.height-eyeRows*cellH)/2;
+  const cellW=13.2, cellH=21.8;
+  const artW=eyeCols*cellW, artH=eyeRows*cellH;
+  const eyeView={w:1280,h:800,ratio:1,cx:640,cy:360,scale:.5};
+  function resizeEyes(width,height,ratio){
+    gaze.width=Math.round(width*ratio);
+    gaze.height=Math.round(height*ratio);
+    eyeView.w=width; eyeView.h=height; eyeView.ratio=ratio;
+    eyeView.cx=width/2; eyeView.cy=height*.45;
+    eyeView.scale=min(width*.90/artW,height*.46/artH);
+    prior=-1;
+  }
   seed=42071;
   for(let r=0;r<eyeRows;r++){
     const line=eyeArt[r];
     for(let c=0;c<line.length;c++){
       const lvl=eyeRamp.indexOf(line[c]);
       if(lvl<=0) continue;
-      const x=originX+(c+.5)*cellW-gaze.width/2;
-      const y=originY+(r+.5)*cellH-gaze.height/2;
-      const nx=(c+.5)/eyeCols-.5, ny=(r+.5)/eyeRows-.5;
-      const dist=Math.hypot(nx*1.25,ny*1.5);
-      const isBindi=r>=4 && r<=7 && c>=77 && c<=86 && lvl>=8;
+      const u=(c+.5)/eyeCols, v=(r+.5)/eyeRows;
+      const x=(u-.5)*artW, y=(v-.5)*artH;
+      const gL=exp(-(((u-.30)/.25)**2+((v-.56)/.32)**2));
+      const gR=exp(-(((u-.77)/.23)**2+((v-.55)/.31)**2));
+      const gB=.95*exp(-(((u-.60)/.14)**2+((v-.24)/.19)**2));
+      const gM=.70*exp(-(((u-.53)/.23)**2+((v-.50)/.26)**2));
+      const soft=clamp(1-(1-gL)*(1-gR)*(1-gB)*(1-gM));
+      const bx=clamp(min(u,1-u)/.08), by=clamp(min(v,1-v)/.12);
+      const edge=pow(soft*bx*bx*(3-2*bx)*by*by*(3-2*by),1.25);
+      const isBindi=r>=3 && r<=8 && c>=77 && c<=88 && lvl>=7;
       const isSpark=isBindi || lvl>=11;
-      const tone=isBindi?'#fff1a3':tones[min(10,floor((lvl/(eyeRamp.length-1))*11))];
-      eyeBrush.fillStyle=tone; eyeBrush.fillRect(c,r,1,1);
+      const dist=Math.hypot((u-.5)*1.25,(v-.5)*1.5);
+      const baseAngle=Math.atan2(y,x)+range(-1.45,1.45);
+      const speed=range(.34,1.18);
       strands.push({
-        x,y,lvl,gold:isBindi?1:0,spark:isSpark,dist,
-        enter:dist*.55+range(0,.12),
-        release:2.32+dist*.42+range(0,.34),
-        vx:x*.95+range(-420,420),
-        vy:y*.95+range(-360,260),
+        x,y,lvl,gold:isBindi?1:0,spark:isSpark,
+        edge:isBindi?1:clamp(edge*1.15),
+        enter:dist*.50+range(0,.18),
+        release:2.08+range(0,1.12)+dist*.18,
+        dur:range(1.65,2.35),
+        dx:cos(baseAngle)*speed,
+        dy:sin(baseAngle)*speed-range(.04,.22),
+        swirlX:range(28,110),
+        swirlY:range(22,90),
+        freq:range(2.0,3.6),
         phase:range(0,TAU)
       });
     }
   }
-  const eyeAura=surface(gaze.width,gaze.height), auraCtx=eyeAura.getContext('2d');
-  for(const [wA,hA,a] of [[36,14,.16],[16,7,.12]]){
-    const soft=surface(wA,hA), sctx=soft.getContext('2d');
-    sctx.imageSmoothingQuality='high';
-    sctx.drawImage(eyeMist,0,0,wA,hA);
-    auraCtx.globalAlpha=a;
-    auraCtx.drawImage(soft,originX-90,originY-60,eyeCols*cellW+180,eyeRows*cellH+120);
-  }
-  auraCtx.globalAlpha=1;
-  auraCtx.globalCompositeOperation='destination-in';
-  auraCtx.save();
-  auraCtx.translate(gaze.width/2,gaze.height/2);
-  auraCtx.scale(1, (eyeRows*cellH+80)/(eyeCols*cellW+140));
-  const auraR=(eyeCols*cellW+140)/2;
-  const feather=auraCtx.createRadialGradient(0,0,auraR*.35,0,0,auraR);
-  feather.addColorStop(0,'#fff');
-  feather.addColorStop(.72,'rgba(255,255,255,.55)');
-  feather.addColorStop(1,'rgba(255,255,255,0)');
-  auraCtx.fillStyle=feather;
-  auraCtx.fillRect(-auraR,-auraR,auraR*2,auraR*2);
-  auraCtx.restore();
-  auraCtx.globalCompositeOperation='source-over';
   let prior=-1;
   function blink(amount,time=0){
     const resting=time===0;
     const state=resting?-2:Math.round(time*60);
     if(prior===state) return;
     prior=state;
+    const {w:vw,h:vh,ratio,cx,cy,scale}=eyeView;
+    const span=max(vw,vh);
+    ink.save();
+    ink.resetTransform();
     ink.clearRect(0,0,gaze.width,gaze.height);
-    const auraFade=resting?1:clamp(time/.65)*clamp((3.7-time)/1.1);
+    ink.scale(ratio,ratio);
+    const auraFade=resting?1:clamp(time/.75)*clamp((4.1-time)/1.5);
     if(auraFade>0){
-      ink.globalAlpha=auraFade;
-      ink.drawImage(eyeAura,0,0);
+      const rEye=artW*scale*.30;
+      glow(ink,cx-artW*scale*.20,cy+artH*scale*.04,rEye,'#c8346e',.13*auraFade);
+      glow(ink,cx+artW*scale*.25,cy+artH*scale*.03,rEye*.92,'#c8346e',.11*auraFade);
+      glow(ink,cx+artW*scale*.10,cy-artH*scale*.26,rEye*.42,'#ffda8e',.10*auraFade);
     }
     ink.globalCompositeOperation='lighter';
+    const baseSize=25*scale;
     for(const p of strands){
-      const appear=resting?1:clamp((time-p.enter)/.42);
+      const appear=resting?1:clamp((time-p.enter)/.48);
       if(appear<=0) continue;
-      const f=resting?0:clamp((time-p.release)/1.28);
+      const f=resting?0:clamp((time-p.release)/p.dur);
       if(f>=1) continue;
-      const drift=f*f*(2-f);
+      const ease=1-(1-f)**3;
       const lift=(1-appear)**2;
-      const x=gaze.width/2+p.x*(1-.08*lift)+p.vx*drift+48*f*sin(p.phase+4.5*f);
-      const y=gaze.height/2+p.y*(1-.08*lift)-18*lift+p.vy*drift;
-      const size=25*(1+.38*f);
+      const travel=span*ease;
+      const px=cx+p.x*scale*(1-.07*lift)+p.dx*travel+sin(p.phase+f*p.freq)*p.swirlX*ease;
+      const py=cy+p.y*scale*(1-.07*lift)-14*scale*lift+p.dy*travel+cos(p.phase*1.3+f*p.freq*.85)*p.swirlY*ease;
+      const size=baseSize*(1+.48*ease);
+      const fade=resting?1:((1-f)**1.7);
       const glint=resting?1:(p.spark?(.88+.18*sin(time*4.2+p.phase)):1);
-      ink.globalAlpha=clamp(appear*(1-f)*glint);
-      ink.drawImage(atlas,p.lvl*32,p.gold*32,32,32,x-size/2,y-size/2,size,size);
+      ink.globalAlpha=clamp(p.edge*appear*fade*glint);
+      ink.drawImage(atlas,p.lvl*32,p.gold*32,32,32,px-size/2,py-size/2,size,size);
     }
-    ink.globalAlpha=1;
-    ink.globalCompositeOperation='source-over';
+    ink.restore();
   }
-  blink(1,0);
   function resetEyes(){
     blink(1,0);
     gaze.style.removeProperty('opacity');
