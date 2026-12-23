@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030104">
-<title>anjali</title>
+<title>For you</title>
 <style>
   :root { color-scheme: dark; background: #030104; }
   body { margin: 0; }
@@ -55,12 +55,12 @@
 </style>
 </head>
 <body>
-<main aria-label="anjali">
+<main aria-label="For you">
   <canvas id="garden" role="img" aria-label="Three luminous pink ASCII lilies with rippling, translucent petals, slender gold stems and scattered points of light against black."></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
-  <button type="button" id="note" aria-label="anjali, replay the bloom">anjali <span>&lt;3</span></button>
+  <button type="button" id="note" aria-label="For you, replay the bloom">for you <span>&lt;3</span></button>
 </main>
 <script>
 (() => {
@@ -378,6 +378,7 @@
   const shuffle=()=>Math.floor(Math.random()*4294967296);
   let arrangement=shuffle();
   const nameText='anjali';
+  const glyphs=['.',"',.",':-~','~:+','=*+rx','vxoc+','oaeus','XO%k','80&#','#B@','@M#'];
   const tones=['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee'];
   // Read a rectangular type cell. Keep narrow bright rims and gold
   // anthers even when they occupy much less than one character.
@@ -418,23 +419,31 @@
     const data=studies[id] ||= study(id);
     const dx=grid.dx/(grid.unit*z), dy=grid.dy/(grid.unit*z);
     const cols=floor(594/dx), rows=floor(594/dy);
-    const cells=[];
+    const cells=[], spots=[];
     const mist=surface(cols,rows), brush=mist.getContext('2d');
     seed=(arrangement+id*7643)>>>0;
     for(let row=0;row<rows;row++){
-      let letter=floor(random()*nameText.length);
+      let run=0;
       for(let col=0;col<cols;col++){
         const cell=sample(data, floor(594*col/cols), floor(594*row/rows),
                                 floor(594*(col+1)/cols), floor(594*(row+1)/rows));
-        if(!cell) continue;
-        cell.char=nameText[letter++ % nameText.length];
+        if(!cell) {run=0; continue;}
+        const chars=glyphs[cell.level];
+        cell.char=chars[floor(random()*chars.length)];
         const u=(col+.5)/cols, v=(row+.5)/rows;
         const dist=Math.hypot(u-.5,v-.5);
         const angle=Math.atan2(v-.5,u-.5);
         const delay=dist*(1.85+.27*sin(6*angle))+range(0,.10);
         cells.push({...cell,x:u*diameter,y:v*diameter,delay,phase:range(0,TAU)});
+        run=cell.level>=3 && cell.color===tones[cell.level] && dist>.1 && dist<.36 ? run+1 : 0;
+        if(run>=nameText.length) spots.push(cells.length-nameText.length);
         brush.fillStyle=cell.color; brush.fillRect(col,row,1,1);
       }
+    }
+    // One unaccented word per bloom, with the same shading as its neighbours.
+    if(spots.length){
+      const start=spots[floor(random()*spots.length)];
+      for(let k=0;k<nameText.length;k++) cells[start+k].char=nameText[k];
     }
     const aura=surface(side), blur=aura.getContext('2d');
     blur.globalAlpha=.16;
@@ -509,9 +518,11 @@
       const dest=[34,-72,68][i], cx=[64,203,-212][i], bx=[-68,10,48][i];
       const count=Math.round((end-y)/yy);
 
+      let prev=x;
       for(let j=0;j<=count;j++){
         const t=j/count, s=1-t, u=x*s*s*s+3*cx*t*s*s+3*bx*t*t*s+dest*t*t*t;
-        const char=nameText[j % nameText.length];
+        const char=abs(u-prev)<dx/unit*.4?'|':(u>prev?'\\':'/');
+        prev=u;
         stalks.push({char,x:u,y:y+t*(end-y),start:s*(.38+i*.24)});
 
       }
@@ -545,12 +556,12 @@
     ];
     seed=arrangement^9141;
     const fragment=document.createDocumentFragment();
-    let letter=0;
+
     for (const [x,y,u,v,char] of anchors) {
       const star=document.createElement('span');
       star.className='light';
       star.setAttribute('aria-hidden','true');
-      star.textContent=nameText[letter++ % nameText.length];
+      star.textContent=char;
       const px=max(10,unit*range(12,19));
       star.style.left=(width/2+(lerp(x,u,portrait)+range(-14,14))*unit-.3*px)+'px';
       star.style.top=(height*(lerp(y,v,portrait)+range(-14,14))/1000-.5*px)+'px';
@@ -569,7 +580,7 @@
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     note.disabled=still.matches;
-    note.setAttribute('aria-label',still.matches?'anjali':'anjali, replay the bloom');
+    note.setAttribute('aria-label',still.matches?'For you':'For you, replay the bloom');
     const start=performance.now()-(intro && !still.matches?0:2700);
     let last=-1,active=-1;
     function tick(now) {
