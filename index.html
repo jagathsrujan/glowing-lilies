@@ -374,6 +374,9 @@
   }
 
   const mono='Menlo, Consolas, "Liberation Mono", monospace';
+  // Keep one arrangement through resizes, then reshuffle on replay.
+  const shuffle=()=>Math.floor(Math.random()*4294967296);
+  let arrangement=shuffle();
   const nameText='anjali';
   const tones=['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee'];
   // Read a rectangular type cell. Keep narrow bright rims and gold
@@ -417,13 +420,13 @@
     const cols=floor(594/dx), rows=floor(594/dy);
     const cells=[];
     const mist=surface(cols,rows), brush=mist.getContext('2d');
-    seed=id+7643;
+    seed=(arrangement+id*7643)>>>0;
     for(let row=0;row<rows;row++){
-      let letter=0;
+      let letter=floor(random()*nameText.length);
       for(let col=0;col<cols;col++){
         const cell=sample(data, floor(594*col/cols), floor(594*row/rows),
                                 floor(594*(col+1)/cols), floor(594*(row+1)/rows));
-        if(!cell) { letter=0; continue; }
+        if(!cell) continue;
         cell.char=nameText[letter++ % nameText.length];
         const u=(col+.5)/cols, v=(row+.5)/rows;
         const dist=Math.hypot(u-.5,v-.5);
@@ -540,7 +543,7 @@
       [-514,626,-255,700,'.'], [138,612,63,677,'.'],
       [-88,684,-245,362,'+'], [314,141,102,364,'.']
     ];
-    seed=9141;
+    seed=arrangement^9141;
     const fragment=document.createDocumentFragment();
     let letter=0;
     for (const [x,y,u,v,char] of anchors) {
@@ -549,8 +552,8 @@
       star.setAttribute('aria-hidden','true');
       star.textContent=nameText[letter++ % nameText.length];
       const px=max(10,unit*range(12,19));
-      star.style.left=(width/2+lerp(x,u,portrait)*unit-.3*px)+'px';
-      star.style.top=(height*lerp(y,v,portrait)/1000-.5*px)+'px';
+      star.style.left=(width/2+(lerp(x,u,portrait)+range(-14,14))*unit-.3*px)+'px';
+      star.style.top=(height*(lerp(y,v,portrait)+range(-14,14))/1000-.5*px)+'px';
       star.style.fontSize=px+'px';
       star.style.setProperty('--period',range(1.7,3.9)+'s');
       star.style.setProperty('--phase',range(-6,0)+'s');
@@ -635,7 +638,11 @@
     play(first);
   }
   draw();
-  note.addEventListener('click',()=>play(true));
+  note.addEventListener('click',()=>{
+    arrangement=shuffle();
+    w=0;
+    draw();
+  });
   still.addEventListener('change',()=>play(false));
   let resize=0;
   window.addEventListener('resize',()=>{
