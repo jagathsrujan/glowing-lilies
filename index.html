@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030104">
-<title>For you</title>
+<title>anjali</title>
 <style>
   :root { color-scheme: dark; background: #030104; }
   body { margin: 0; }
@@ -55,12 +55,12 @@
 </style>
 </head>
 <body>
-<main aria-label="For you">
+<main aria-label="anjali">
   <canvas id="garden" role="img" aria-label="Three luminous pink ASCII lilies with rippling, translucent petals, slender gold stems and scattered points of light against black."></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
-  <button type="button" id="note" aria-label="For you, replay the bloom">for you <span>&lt;3</span></button>
+  <button type="button" id="note" aria-label="anjali, replay the bloom">anjali <span>&lt;3</span></button>
 </main>
 <script>
 (() => {
@@ -374,42 +374,27 @@
   }
 
   const mono='Menlo, Consolas, "Liberation Mono", monospace';
-  const tones=[
-    ['.','.','#67213c'], ["'.,",'.','#a62e5a'], [':-~','.', '#e63772'],
-    ['~:+','=','#fd4382'], ['=*+rx','+', '#ff528f'], ['vxoc+','*','#ff6ea7'],
-    ['oaeus','o','#ff8abb'], ['XO%k','x','#ffaacc'], ['80&#','%','#ffcbdf'],
-    ['#B@','&','#ffebec'], ['@M#','@','#fff9ee']
-  ];
-  const pick = s=>s[floor(random()*s.length)];
+  const nameText='anjali';
+  const tones=['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee'];
   // Read a rectangular type cell. Keep narrow bright rims and gold
   // anthers even when they occupy much less than one character.
   function sample(data,l,t,r,b) {
-    let light=0,peak=0,gold=0,cross=0;
+    let light=0,peak=0,gold=0;
     const area=(r-l)*(b-t);
     for(let y=t;y<b;y++) {
       for(let x=l;x<r;x++){
         const i=4*(y*594+x), a=data[i+3]/255;
         const v=(data[i]*.29+data[i+1]*.59+data[i+2]*.12)*a/255;
-        const dx=x-(r+l-1)*.5, dy=y-(b+t-1)*.5;
         light+=v; peak=max(peak,v);
         if(data[i+1]>data[i+2]+10 && data[i+1]>119) gold+=a;
-        cross+=dx*dy*v;
       }
     }
     const value=.68*light/area+.32*peak;
     if(value<.021) return;
     const bright=clamp((value-.03)*1.08+range(-.052,.052));
     let level=min(10,floor(bright*11));
-    let [options,variant,color]=tones[level];
-    let char=pick(options);
-    if(gold/area>.073) {
-      color=gold/area>.25?'#fff1a3':'#ffbf51';
-      char=gold/area>.55?'@':gold/area>.29?'*':'+';
-      variant='*';
-    } else if(level>1 && level<7 && abs(cross)>light*.24 && random()<.53) {
-      char=cross>0?'\\':'/';
-    }
-    return {char,variant,color,level};
+    const color=gold/area>.073 ? (gold/area>.25?'#fff1a3':'#ffbf51') : tones[level];
+    return {color,level};
   }
 
   function typography(ctx,px) {
@@ -434,10 +419,12 @@
     const mist=surface(cols,rows), brush=mist.getContext('2d');
     seed=id+7643;
     for(let row=0;row<rows;row++){
+      let letter=0;
       for(let col=0;col<cols;col++){
         const cell=sample(data, floor(594*col/cols), floor(594*row/rows),
                                 floor(594*(col+1)/cols), floor(594*(row+1)/rows));
-        if(!cell) continue;
+        if(!cell) { letter=0; continue; }
+        cell.char=nameText[letter++ % nameText.length];
         const u=(col+.5)/cols, v=(row+.5)/rows;
         const dist=Math.hypot(u-.5,v-.5);
         const angle=Math.atan2(v-.5,u-.5);
@@ -478,7 +465,7 @@
       const y=lerp(c.y,center,.5*curl)-diameter*.055*curl;
       ctx.globalAlpha=clamp(open*2.7);
       ctx.fillStyle=c.color;
-      ctx.fillText(open<.18 ? '.' : open<.42 ? c.variant : c.char,x,y);
+      ctx.fillText(c.char,x,y);
     }
     ctx.globalAlpha=1;
   }
@@ -504,7 +491,7 @@
       ctx.globalAlpha=sin(PI*t)**2;
       const glint=c.phase<.28;
       ctx.fillStyle=glint?'#ffc29e':'#612343';
-      ctx.fillText(glint?'*':c.char,c.x,c.y);
+      ctx.fillText(c.char,c.x,c.y);
     }
     ctx.restore();
   }
@@ -512,18 +499,18 @@
   const stalks=[];
   function stems(ctx,points,end,grid) {
     const {dx,dy,unit}=grid;
-    const xx=dx/unit, yy=dy/unit;
+    const yy=dy/unit;
     typography(ctx,grid.font/unit);
     stalks.length=0;
     for(const [i,[x,y]] of points.entries()) {
       const dest=[34,-72,68][i], cx=[64,203,-212][i], bx=[-68,10,48][i];
       const count=Math.round((end-y)/yy);
-      let prev=x;
+
       for(let j=0;j<=count;j++){
         const t=j/count, s=1-t, u=x*s*s*s+3*cx*t*s*s+3*bx*t*t*s+dest*t*t*t;
-        const char=abs(u-prev)<xx*.4?'|':(u>prev?'\\':'/');
+        const char=nameText[j % nameText.length];
         stalks.push({char,x:u,y:y+t*(end-y),start:s*(.38+i*.24)});
-        prev=u;
+
       }
     }
   }
@@ -555,11 +542,12 @@
     ];
     seed=9141;
     const fragment=document.createDocumentFragment();
+    let letter=0;
     for (const [x,y,u,v,char] of anchors) {
       const star=document.createElement('span');
       star.className='light';
       star.setAttribute('aria-hidden','true');
-      star.textContent=char;
+      star.textContent=nameText[letter++ % nameText.length];
       const px=max(10,unit*range(12,19));
       star.style.left=(width/2+lerp(x,u,portrait)*unit-.3*px)+'px';
       star.style.top=(height*lerp(y,v,portrait)/1000-.5*px)+'px';
@@ -578,7 +566,7 @@
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     note.disabled=still.matches;
-    note.setAttribute('aria-label',still.matches?'For you':'For you, replay the bloom');
+    note.setAttribute('aria-label',still.matches?'anjali':'anjali, replay the bloom');
     const start=performance.now()-(intro && !still.matches?0:2700);
     let last=-1,active=-1;
     function tick(now) {
