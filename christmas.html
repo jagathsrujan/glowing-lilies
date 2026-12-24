@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040908">
+<title>under the tree — anjali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-deep: #020505;
+    --bg-pine: #091814;
+    --bg-mid: #040b0a;
+    --gold: #ffe2a8;
+    --gold-soft: #ffe2a8b8;
+    --gold-dim: #ffe2a86e;
+    --rose: #ff94b8;
+    --rose-bright: #ffc4d9;
+    --sage: #8fd6b5;
+    --ivory: #f8f0e4;
+    --mono: 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  ::selection {
+    background: rgba(255, 148, 184, 0.28);
+    color: var(--ivory);
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--ivory);
+    font-family: var(--mono);
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  main {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 74% 62% at 50% 42%, rgba(16, 42, 34, 0.72) 0%, rgba(6, 15, 13, 0.88) 46%, #020505 100%);
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  #stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #stage.is-dragging { cursor: grabbing; }
+  #stage.over-gift { cursor: pointer; }
+
+  /* Subtle top controls */
+  .top-bar {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .datestamp {
+    font: 300 11px/1 var(--mono);
+    letter-spacing: 0.18em;
+    color: rgba(255, 226, 168, 0.56);
+    user-select: none;
+  }
+  .datestamp .heart {
+    color: var(--rose);
+    text-shadow: 0 0 8px rgba(255, 110, 167, 0.55);
+  }
+
+  .ctrl-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(255, 226, 168, 0.16);
+    border-radius: 999px;
+    background: rgba(5, 13, 11, 0.56);
+    color: var(--gold-soft);
+    font: 400 11px/1 var(--mono);
+    letter-spacing: 0.14em;
+    padding: 10px 14px;
+    min-height: 40px;
+    min-width: 64px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
+  .ctrl-btn:hover {
+    color: var(--gold);
+    border-color: rgba(255, 226, 168, 0.36);
+    background: rgba(12, 27, 23, 0.72);
+  }
+  .ctrl-btn:focus-visible {
+    outline: 1px dashed var(--gold);
+    outline-offset: 3px;
+  }
+
+  /* Bottom stage caption & interaction */
+  .footer-area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 max(16px, env(safe-area-inset-left));
+    pointer-events: none;
+    z-index: 6;
+    text-align: center;
+  }
+
+  /* Pre-unwrap prompt */
+  .prompt-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  main.ready:not(.unwrapped) .prompt-wrap {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  main.unwrapped .prompt-wrap {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .prompt-hint {
+    margin: 0;
+    font: 300 clamp(12px, 1.55vmin, 14px)/1.5 var(--mono);
+    letter-spacing: 0.1em;
+    color: rgba(248, 240, 228, 0.68);
+  }
+
+  #unwrap-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(255, 148, 184, 0.38);
+    border-radius: 999px;
+    background: rgba(24, 10, 17, 0.62);
+    color: var(--gold);
+    font: 400 clamp(12px, 1.55vmin, 14px)/1 var(--mono);
+    letter-spacing: 0.2em;
+    padding: 12px 26px;
+    min-height: 44px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 148, 184, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  }
+  #unwrap-btn span {
+    color: var(--rose);
+    margin-right: 8px;
+  }
+  #unwrap-btn:hover {
+    border-color: rgba(255, 196, 217, 0.68);
+    color: #fff6df;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.52), 0 0 30px rgba(255, 148, 184, 0.26);
+    transform: translateY(-1px);
+  }
+  #unwrap-btn:active {
+    transform: translateY(0);
+  }
+  #unwrap-btn:focus-visible {
+    outline: 1px dashed var(--gold);
+    outline-offset: 4px;
+  }
+
+  /* Post-unwrap nonchalant ask */
+  .ask-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 460px;
+    width: 100%;
+    padding: 16px 22px 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(6, 15, 13, 0.72), rgba(3, 8, 8, 0.84));
+    border: 1px solid rgba(255, 226, 168, 0.14);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s;
+  }
+  main.unwrapped .ask-wrap {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .ask-setup {
+    margin: 0 0 6px;
+    font: 300 clamp(12px, 1.5vmin, 13.5px)/1.6 var(--mono);
+    letter-spacing: 0.04em;
+    color: rgba(248, 240, 228, 0.74);
+  }
+
+  .ask-question {
+    margin: 0 0 16px;
+    font: italic 500 clamp(24px, 3.6vmin, 34px)/1.22 var(--serif);
+    letter-spacing: 0.01em;
+    color: var(--gold);
+    text-shadow: 0 2px 18px rgba(255, 200, 118, 0.25);
+    text-wrap: balance;
+  }
+  .ask-question .her {
+    color: var(--rose-bright);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    appearance: none;
+    border-radius: 999px;
+    font: 400 clamp(12px, 3.2vw, 13px)/1 var(--mono);
+    letter-spacing: 0.1em;
+    padding: 12px 22px;
+    min-height: 44px;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .choice-btn:focus-visible {
+    outline: 1px dashed var(--gold);
+    outline-offset: 3px;
+  }
+
+  .choice-yes {
+    border: 1px solid rgba(255, 148, 184, 0.52);
+    background: rgba(255, 148, 184, 0.14);
+    color: #fff3e0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  .choice-yes:hover {
+    background: rgba(255, 148, 184, 0.25);
+    border-color: rgba(255, 196, 217, 0.8);
+    transform: translateY(-1px);
+  }
+
+  .choice-no {
+    border: 1px solid rgba(255, 226, 168, 0.22);
+    background: rgba(8, 18, 15, 0.78);
+    color: var(--gold-soft);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .choice-no:hover {
+    border-color: rgba(255, 226, 168, 0.42);
+    color: var(--gold);
+  }
+  .choice-no.roaming {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 20;
+    margin: 0;
+    white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1.24, 0.36, 1),
+      opacity 0.35s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .choice-yes.glow-up {
+    border-color: rgba(255, 196, 217, 0.85);
+    background: rgba(255, 148, 184, 0.26);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 148, 184, 0.32);
+  }
+  .ask-wrap.answered .choices { display: none; }
+  .choice-no.gone { opacity: 0 !important; pointer-events: none !important; }
+  .reply-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .ask-wrap.answered .reply-box { display: flex; }
+
+  .reply-text {
+    margin: 0;
+    font: 400 clamp(12.5px, 1.55vmin, 14px)/1.65 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ivory);
+  }
+  .reply-text .accent { color: var(--rose-bright); }
+
+  .reply-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .tiny-link {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 6px 8px;
+    min-height: 32px;
+    cursor: pointer;
+    font: 400 11.5px/1 var(--mono);
+    letter-spacing: 0.14em;
+    color: var(--gold-dim);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(255, 226, 168, 0.26);
+    transition: color 0.22s ease, text-decoration-color 0.22s ease;
+  }
+  .tiny-link:hover {
+    color: var(--gold);
+    text-decoration-color: rgba(255, 226, 168, 0.65);
+  }
+  .tiny-link:focus-visible {
+    outline: 1px dashed var(--gold);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 520px) {
+    .ask-wrap {
+      padding: 14px 16px 13px;
+      border-radius: 14px;
+    }
+    .ask-setup {
+      font-size: 11.5px;
+      margin-bottom: 5px;
+    }
+    .ask-question {
+      font-size: clamp(22px, 6.4vw, 29px);
+      margin-bottom: 13px;
+    }
+    .choices {
+      gap: 8px;
+    }
+    .choice-btn {
+      padding: 12px 18px;
+    }
+    .reply-text {
+      font-size: 12.5px;
+    }
+    .tiny-link {
+      min-height: 40px;
+      padding: 10px 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prompt-wrap, .ask-wrap {
+      transition: opacity 0.25s ease;
+      transform: none;
+    }
+    #unwrap-btn, .choice-btn {
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transform: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main aria-label="An ASCII Christmas tree for Anjali">
+  <canvas id="stage" role="img" aria-label="A glowing 3D ASCII Christmas tree made of emerald pine needles, a spiraling champagne-gold garland spelling anjali, twinkling lights, gently falling ASCII snow, and a wrapped rose-gold gift waiting beneath the branches."></canvas>
+
+  <header class="top-bar">
+    <span class="datestamp" aria-hidden="true">dec 24 &middot; anjali <span class="heart">&lt;3</span></span>
+    <button type="button" id="motion-toggle" class="ctrl-btn">pause</button>
+  </header>
+
+  <section class="footer-area" aria-live="polite">
+    <div class="prompt-wrap">
+      <p class="prompt-hint">something's waiting under the tree</p>
+      <button type="button" id="unwrap-btn"><span>*</span>unwrap</button>
+    </div>
+
+    <div class="ask-wrap" id="ask-wrap">
+      <p class="ask-setup">got the tree, the lights, even your lilies.</p>
+      <h1 class="ask-question">so&hellip; be the gift under mine, <span class="her">anjali</span>?</h1>
+      <div class="choices" id="choices">
+        <button type="button" class="choice-btn choice-yes" id="btn-yes">fine, deal</button>
+        <button type="button" class="choice-btn choice-no" id="btn-no">no</button>
+      </div>
+      <div class="reply-box" id="reply-box">
+        <p class="reply-text" id="reply-text"></p>
+        <div class="reply-actions" id="reply-actions"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const mainEl = document.querySelector('main');
+  const canvas = document.querySelector('#stage');
+  const ctx = canvas.getContext('2d');
+  const motionBtn = document.querySelector('#motion-toggle');
+  const unwrapBtn = document.querySelector('#unwrap-btn');
+  const askWrap = document.querySelector('#ask-wrap');
+  const choicesEl = document.querySelector('#choices');
+  const btnYes = document.querySelector('#btn-yes');
+  const btnNo = document.querySelector('#btn-no');
+  const replyText = document.querySelector('#reply-text');
+  const replyActions = document.querySelector('#reply-actions');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const { sin, cos, PI, pow, exp, abs, min, max, floor, sqrt, hypot } = Math;
+  const TAU = PI * 2;
+  const clamp = (v, lo = 0, hi = 1) => min(hi, max(lo, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (t) => { const c = clamp(t); return c * c * (3 - 2 * c); };
+
+  // Deterministic PRNG for consistent organic tree architecture
+  let seed = 20261224;
+  function rand() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const range = (a, b) => lerp(a, b, rand());
+
+  const MONO = "'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+  const NAME = 'anjali';
+
+  // Color ramps
+  const PINE_TONES = [
+    '#0e2d24', '#143f32', '#1c5644', '#266e57',
+    '#348a6d', '#49a886', '#6cc5a3', '#9be0c3', '#d6f7e8'
+  ];
+  const GOLD_TONES = ['#b58538', '#d9a752', '#f4c978', '#ffe3a3', '#fff6dc'];
+  const ROSE_TONES = ['#a32e58', '#d9487b', '#ff6fa1', '#ff99bd', '#ffd4e4'];
+  const LILY_TONES = ['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee'];
+
+  // Compute tree surface radius at height h in [0.15, 0.90] and angle theta
+  function treeRadius(h, theta) {
+    const t = clamp((h - 0.14) / 0.76); // 0 at bottom, 1 at top
+    const tiers = 6.5;
+    const tierPhase = (t * tiers) % 1;
+    // Each bough tier flares outward at its bottom edge and tapers inward toward the next tier
+    const tierFlare = 0.76 + 0.34 * pow(1 - tierPhase, 1.25);
+    const branches = Math.round(lerp(9, 5, t));
+    const flute = 1 + 0.11 * cos(theta * branches + floor(t * tiers) * 1.35);
+    const baseCone = 0.42 * pow(1 - t, 0.92);
+    return max(0.014, baseCone * tierFlare * flute);
+  }
+
+  // Build 3D volumetric tree elements
+  const treePoints = [];
+  const lights = [];
+  const lilyOrnaments = [];
+  const snow = [];
+  const sparkles = [];
+  const meteors = [];
+
+  // Offscreen optical bloom buffer (gives warm incandescent halo to star, garland, lights & ribbon)
+  const bloomCanvas = document.createElement('canvas');
+  const bloomCtx = bloomCanvas.getContext('2d');
+  bloomCanvas.width = 144;
+  bloomCanvas.height = 144;
+
+  // Pre-rendered radial glow sprites (avoids per-frame gradient allocations on mobile GPUs)
+  const glowSprites = new Map();
+  function getGlowSprite(color) {
+    let spr = glowSprites.get(color);
+    if (spr) return spr;
+    spr = document.createElement('canvas');
+    spr.width = spr.height = 64;
+    const sctx = spr.getContext('2d');
+    const g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, color);
+    g.addColorStop(0.45, color.slice(0, 7) + '66');
+    g.addColorStop(1, color.slice(0, 7) + '00');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 64, 64);
+    glowSprites.set(color, spr);
+    return spr;
+  }
+
+  let builtForMobile = null;
+
+  function buildScene(mobile) {
+    builtForMobile = mobile;
+    treePoints.length = 0;
+    lights.length = 0;
+    lilyOrnaments.length = 0;
+    snow.length = 0;
+    seed = 20261224;
+
+    const trunkCount = mobile ? 92 : 130;
+    const needleCount = mobile ? 1280 : 2150;
+    const garlandCount = mobile ? 210 : 280;
+    const lightCount = mobile ? 56 : 78;
+    const lilyCount = mobile ? 11 : 15;
+    const groundCount = mobile ? 115 : 168;
+    const snowCount = mobile ? 58 : 96;
+
+    // 1. Sculpted Pine Trunk (spelled subtly from "anjali" in warm cedar-gold)
+    for (let i = 0; i < trunkCount; i++) {
+      const h = range(0.03, 0.178);
+      const theta = rand() * TAU;
+      const r = range(0.022, 0.048) * (1 - (h - 0.03) * 1.4);
+      treePoints.push({
+        kind: 'trunk',
+        x: cos(theta) * r,
+        y: h,
+        z: sin(theta) * r,
+        char: NAME[i % NAME.length],
+        size: range(0.85, 1.04),
+        reveal: h * 0.72 + rand() * 0.12,
+        phase: rand() * TAU
+      });
+    }
+
+    // 2. Layered Pine Bough Needles — every needle spelled out of "anjali" (like her glowing lilies!)
+    for (let i = 0; i < needleCount; i++) {
+      // Bias slightly more needles toward the wider lower tiers so density stays uniform
+      const u = rand();
+      const h = 0.145 + (1 - sqrt(1 - u * 0.965)) * 0.765;
+      const theta = rand() * TAU;
+      const surfR = treeRadius(h, theta);
+      // Shell bias so the outer silhouette is crisp while interior retains lush depth
+      const shell = 0.44 + 0.60 * pow(rand(), 0.42);
+      const r = surfR * shell;
+      const droop = -0.025 * (r / 0.42) * (r / 0.42);
+      const y = h + droop;
+      const roseKiss = shell > 0.90 && rand() < 0.14;
+      treePoints.push({
+        kind: 'needle',
+        x: cos(theta) * r,
+        y,
+        z: sin(theta) * r,
+        rNorm: shell,
+        roseKiss,
+        char: NAME[i % NAME.length],
+        size: lerp(0.84, 1.12, shell),
+        reveal: (h - 0.12) * 1.12 + rand() * 0.26,
+        phase: rand() * TAU
+      });
+    }
+
+    // 3. Spiraling Champagne-Gold Garland spelling "anjali"
+    const garlandStr = 'anjali·';
+    for (let i = 0; i < garlandCount; i++) {
+      const p = i / (garlandCount - 1);
+      const h = lerp(0.172, 0.872, p);
+      const theta = p * TAU * 4.8 + 0.4;
+      const swag = -0.012 * abs(sin(theta * 3.5));
+      const r = treeRadius(h, theta) * 1.045;
+      treePoints.push({
+        kind: 'garland',
+        x: cos(theta) * r,
+        y: h + swag,
+        z: sin(theta) * r,
+        p,
+        char: garlandStr[i % garlandStr.length],
+        size: mobile ? 1.14 : 1.10,
+        reveal: 0.42 + p * 1.22,
+        phase: p * TAU * 3
+      });
+    }
+
+    // 4. Warm Fairy Lights nestled on outer tips (signature lily-rose + champagne-gold palette)
+    for (let i = 0; i < lightCount; i++) {
+      const p = (i + 0.5) / lightCount;
+      const h = lerp(0.168, 0.878, pow(p, 0.82));
+      const theta = i * 2.399963 + rand() * 0.35; // golden angle spacing
+      const r = treeRadius(h, theta) * range(0.96, 1.09);
+      const roll = rand();
+      const hue = roll < 0.44 ? 'rose' : roll < 0.80 ? 'gold' : 'ivory';
+      lights.push({
+        x: cos(theta) * r,
+        y: h,
+        z: sin(theta) * r,
+        hue,
+        char: roll < 0.38 ? '*' : roll < 0.74 ? '+' : '·',
+        period: range(2.8, 5.4),
+        phase: rand() * TAU,
+        reveal: 0.82 + p * 1.02
+      });
+    }
+
+    // 4b. Miniature Glowing Pink ASCII Lily Blossoms tucked into the pine boughs
+    for (let i = 0; i < lilyCount; i++) {
+      const p = (i + 0.5) / lilyCount;
+      const h = lerp(0.22, 0.80, p);
+      const theta = i * 2.399963 + 1.1;
+      const r = treeRadius(h, theta) * 1.05;
+      lilyOrnaments.push({
+        x: cos(theta) * r,
+        y: h,
+        z: sin(theta) * r,
+        rot: rand() * TAU,
+        reveal: 1.0 + p * 0.9,
+        phase: rand() * TAU
+      });
+    }
+
+    // 5. Snow ground mist & subtle fallen rose-pink lily petals beneath tree
+    for (let i = 0; i < groundCount; i++) {
+      const a = rand() * TAU;
+      const r = sqrt(rand()) * 0.66;
+      const isPetal = rand() < 0.24;
+      treePoints.push({
+        kind: 'ground',
+        x: cos(a) * r,
+        y: 0.015 + range(-0.01, 0.01),
+        z: sin(a) * r * 0.52,
+        isPetal,
+        char: isPetal ? NAME[i % NAME.length] : (r < 0.28 ? '~' : rand() < 0.55 ? '.' : '·'),
+        size: range(0.75, 0.95),
+        reveal: r * 0.88,
+        phase: rand() * TAU
+      });
+    }
+
+    // 6. Drifting ambient ASCII snow + occasional faint twinkling "anjali" letters
+    for (let i = 0; i < snowCount; i++) {
+      const depth = range(0.35, 1.0);
+      const isNameSpark = i % 5 === 0;
+      snow.push({
+        x: rand(),
+        y: rand(),
+        depth,
+        vy: lerp(0.012, 0.035, depth),
+        vx: range(-0.008, 0.006),
+        sway: range(0.004, 0.016),
+        freq: range(0.4, 1.1),
+        phase: rand() * TAU,
+        isNameSpark,
+        char: isNameSpark
+          ? NAME[floor(i / 5) % NAME.length]
+          : (depth > 0.82 ? '*' : depth > 0.58 ? '+' : '·')
+      });
+    }
+  }
+
+  // ASCII Gift Box sitting beneath the tree
+  const GIFT_ART = [
+    '     .-==-.   .-==-.     ',
+    '    (  ~~  \\ /  ~~  )    ',
+    '     `-.__  *  __.-`     ',
+    '  +=========|=========+  ',
+    '  | : : : : | : : : : |  ',
+    '  +---------+---------+  ',
+    '  | : : : : | : : : : |  ',
+    '  | : : : : | : : : : |  ',
+    '  +=========|=========+  '
+  ];
+
+  // Unwrapped glowing gift tag under the tree
+  const TAG_ART = [
+    '        .---.        ',
+    '    .--(  *  )--.    ',
+    '  +-`-----------`-+  ',
+    '  |   · anjali ·  |  ',
+    '  +---------------+  '
+  ];
+
+  const giftCells = [];
+  const tagCells = [];
+
+  function buildGiftGeometry() {
+    giftCells.length = 0;
+    tagCells.length = 0;
+    seed = 98765;
+    const rows = GIFT_ART.length;
+    const cols = GIFT_ART[0].length;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = GIFT_ART[r][c];
+        if (ch === ' ') continue;
+        const nx = (c + 0.5) / cols - 0.5;
+        const ny = (r + 0.5) / rows - 0.5;
+        const isRibbon = r <= 2 || c === 12 || r === 5;
+        const isFill = ch === ':';
+        const angle = Math.atan2(ny - 0.25, nx) + range(-0.9, 0.9);
+        const speed = range(0.28, 0.95);
+        giftCells.push({
+          nx, ny, ch, isRibbon, isFill,
+          vx: cos(angle) * speed,
+          vy: sin(angle) * speed - range(0.45, 1.15),
+          swirl: range(14, 42),
+          phase: rand() * TAU,
+          delay: rand() * 0.24,
+          dur: range(1.15, 1.75)
+        });
+      }
+    }
+
+    const tRows = TAG_ART.length;
+    const tCols = TAG_ART[0].length;
+    for (let r = 0; r < tRows; r++) {
+      for (let c = 0; c < tCols; c++) {
+        const ch = TAG_ART[r][c];
+        if (ch === ' ') continue;
+        const isName = r === 3 && c >= 6 && c <= 14;
+        const isBow = r <= 1;
+        tagCells.push({
+          nx: (c + 0.5) / tCols - 0.5,
+          ny: (r + 0.5) / tRows - 0.5,
+          ch, isName, isBow,
+          delay: 0.35 + abs((c + 0.5) / tCols - 0.5) * 0.5 + r * 0.05
+        });
+      }
+    }
+  }
+
+  // Spawn celebratory sparkle burst (on unwrap, click-ripple, or "deal")
+  function spawnBurst(cx, cy, count, palette = 'mixed', spread = 1) {
+    const chars = ['*', '+', '·', 'a', 'n', 'j', 'a', 'l', 'i'];
+    for (let i = 0; i < count; i++) {
+      const a = rand() * TAU;
+      const spd = range(40, 260) * spread;
+      const pick = palette === 'rose'
+        ? (rand() < 0.72 ? '#ff94b8' : '#ffe2a8')
+        : (rand() < 0.52 ? '#ffe2a8' : rand() < 0.85 ? '#ff94b8' : '#d6f7e8');
+      sparkles.push({
+        x: cx + range(-18, 18),
+        y: cy + range(-12, 12),
+        vx: cos(a) * spd,
+        vy: sin(a) * spd - range(45, 140) * spread,
+        char: chars[floor(rand() * chars.length)],
+        color: pick,
+        size: range(10, 17),
+        age: 0,
+        life: range(1.1, 2.2),
+        phase: rand() * TAU
+      });
+    }
+  }
+
+  // Fast pre-rendered radial glow helper
+  function glow(x, y, r, color, alpha) {
+    if (alpha <= 0.002 || r <= 1) return;
+    ctx.globalAlpha = clamp(alpha);
+    ctx.drawImage(getGlowSprite(color), x - r, y - r, r * 2, r * 2);
+  }
+
+  // Cached font setter to minimize layout/font-parse overhead on mobile WebKit
+  let cachedFont = '';
+  function setFont(weight, px) {
+    const f = `${weight} ${Math.round(px)}px ${MONO}`;
+    if (f !== cachedFont) {
+      cachedFont = f;
+      ctx.font = f;
+    }
+  }
+
+  // State
+  let vw = 0, vh = 0, dpr = 1;
+  let paused = reducedMotion.matches;
+  let simTime = reducedMotion.matches ? 4.0 : 0;
+  let lastNow = performance.now();
+  let rotAngle = 0.25;
+  let rotVel = 0;
+  let dragActive = false;
+  let dragLastX = 0;
+  let dragMoved = 0;
+
+  let unwrapped = false;
+  let unwrapAge = 0;
+  let shimmerWave = -1; // 0..1 sweeps up tree
+  let celebrationBoost = 0; // 0..1 rose-gold glow after "fine, deal"
+  let finaleAge = -1; // sweeping spiral starlight ribbon on "fine, deal"
+  let nextMeteor = 3.2;
+  let smoothBottom = -1;
+
+  // Track gift hit-box in CSS pixels
+  const giftBox = { x: 0, y: 0, w: 0, h: 0 };
+  const treeCenter = { x: 0, y: 0, scale: 1 };
+
+  function resize() {
+    vw = mainEl.clientWidth;
+    vh = mainEl.clientHeight;
+    if (!vw || !vh) return;
+    const mobile = vw < 640;
+    dpr = min(window.devicePixelRatio || 1, mobile ? 2 : 2.5);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    if (builtForMobile !== mobile) buildScene(mobile);
+  }
+
+  function updateMotionLabel() {
+    motionBtn.textContent = paused ? 'play' : 'pause';
+  }
+
+  function triggerUnwrap() {
+    if (unwrapped) return;
+    unwrapped = true;
+    unwrapAge = 0;
+    shimmerWave = 0;
+    mainEl.classList.add('unwrapped');
+    canvas.classList.remove('over-gift');
+    spawnBurst(giftBox.x, giftBox.y, 72, 'mixed', 1.1);
+    if (paused) render(0);
+  }
+
+  function render(dt) {
+    if (!vw || !vh) return;
+
+    const isMobile = vw < 640;
+    // Smoothly glide camera upward when unwrapped to make room for the ask card
+    const targetBottom = unwrapped
+      ? min(252, vh * (isMobile ? 0.31 : 0.27))
+      : min(132, vh * (isMobile ? 0.175 : 0.165));
+    if (smoothBottom < 0 || paused) smoothBottom = targetBottom;
+    else smoothBottom = lerp(smoothBottom, targetBottom, 1 - exp(-5.5 * dt));
+    const topReserve = isMobile ? 60 : 62;
+    const availH = max(250, vh - smoothBottom - topReserve);
+    const scale = min(availH * 0.94, vw * (isMobile ? 0.96 : 0.90));
+    const cx = vw * 0.5;
+    const baseY = topReserve + availH * 0.93;
+    treeCenter.x = cx;
+    treeCenter.y = baseY - scale * 0.48;
+    treeCenter.scale = scale;
+
+    // Advance simulation
+    if (!paused) {
+      simTime += dt;
+      if (!dragActive) {
+        rotAngle += (0.21 + rotVel) * dt;
+        rotVel *= pow(0.06, dt);
+      }
+      if (unwrapped) unwrapAge += dt;
+      if (shimmerWave >= 0) {
+        shimmerWave += dt * 0.52;
+        if (shimmerWave > 1.35) shimmerWave = -1;
+      }
+      if (celebrationBoost > 0) {
+        celebrationBoost = max(0, celebrationBoost - dt * 0.14);
+      }
+      if (finaleAge >= 0) {
+        finaleAge += dt;
+        // Spiral comet trail climbing from gift tag to crowning star
+        if (finaleAge < 1.35) {
+          const p = finaleAge / 1.35;
+          const h = lerp(0.10, 0.945, p);
+          const a = p * TAU * 3.2 + rotAngle;
+          const r = h < 0.15 ? 0.06 : treeRadius(h, a) * 1.12;
+          const rx = cos(a) * r, rz = sin(a) * r;
+          const persp = 2.35 / (2.35 - rz);
+          const sx = cx + rx * scale * persp;
+          const sy = baseY - h * scale * persp;
+          spawnBurst(sx, sy, 3, 'rose', 0.35);
+        } else if (finaleAge - dt < 1.35) {
+          // Crown star firework burst when ribbon reaches top!
+          spawnBurst(cx, baseY - scale * 0.945, 72, 'mixed', 1.35);
+        }
+        if (finaleAge > 4.0) finaleAge = -1;
+      }
+      // Occasional delicate ASCII shooting star across upper sky
+      nextMeteor -= dt;
+      if (nextMeteor <= 0) {
+        nextMeteor = range(6.5, 11.5);
+        const fromLeft = rand() < 0.5;
+        meteors.push({
+          x: fromLeft ? range(0.08, 0.38) : range(0.62, 0.92),
+          y: range(0.05, 0.26),
+          vx: (fromLeft ? 1 : -1) * range(0.28, 0.44),
+          vy: range(0.08, 0.16),
+          age: 0,
+          life: range(0.65, 1.0)
+        });
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.age += dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        if (m.age >= m.life) meteors.splice(i, 1);
+      }
+      for (const s of snow) {
+        s.y += s.vy * dt;
+        s.x += (s.vx + sin(simTime * s.freq + s.phase) * s.sway) * dt;
+        if (s.y > 1.03) { s.y = -0.03; s.x = rand(); }
+        if (s.x < -0.03) s.x = 1.03;
+        if (s.x > 1.03) s.x = -0.03;
+      }
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.age += dt;
+        if (sp.age >= sp.life) { sparkles.splice(i, 1); continue; }
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= pow(0.28, dt);
+        sp.vy = sp.vy * pow(0.45, dt) + 28 * dt;
+      }
+    } else if (unwrapped && unwrapAge < 2.2) {
+      unwrapAge = 2.2;
+    }
+
+    if (simTime > 1.75 && !mainEl.classList.contains('ready')) {
+      mainEl.classList.add('ready');
+    }
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+    cachedFont = '';
+
+    // 1. Soft ambient emerald + lily-rose aurora behind the tree
+    const treeGlowFade = smoothstep(simTime / 1.4);
+    glow(cx, baseY - scale * 0.46, scale * 0.56, '#134234', 0.30 * treeGlowFade);
+    glow(cx, baseY - scale * 0.945, scale * 0.26, '#ff8abb', (0.24 + 0.06 * sin(simTime * 1.9)) * smoothstep((simTime - 1.0) / 0.8));
+    glow(cx, baseY - scale * 0.945, scale * 0.16, '#ffd98a', (0.28 + 0.06 * sin(simTime * 2.1)) * smoothstep((simTime - 1.0) / 0.8));
+    if (celebrationBoost > 0) {
+      glow(cx, baseY - scale * 0.50, scale * 0.65, '#ff8fb3', 0.22 * celebrationBoost);
+    }
+
+    // 2. Ambient falling ASCII snow + occasional glowing "anjali" sparks + shooting stars
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const m of meteors) {
+      const p = m.age / m.life;
+      const a = sin(p * PI) * 0.72;
+      const trail = ['*', '+', '-', '·', '.'];
+      setFont(400, 12);
+      for (let k = 0; k < trail.length; k++) {
+        const tx = (m.x - m.vx * k * 0.032) * vw;
+        const ty = (m.y - m.vy * k * 0.032) * vh;
+        ctx.fillStyle = k === 0 ? '#fff9e6' : '#ffcbdf';
+        ctx.globalAlpha = clamp(a * (1 - k * 0.2));
+        ctx.fillText(trail[k], tx, ty);
+      }
+    }
+    for (const s of snow) {
+      const sx = s.x * vw;
+      const sy = s.y * vh;
+      const px = lerp(9, 14, s.depth);
+      setFont(s.isNameSpark ? 400 : 300, px);
+      ctx.fillStyle = s.isNameSpark
+        ? (s.depth > 0.65 ? '#ff94b8' : '#ffe2a8')
+        : (celebrationBoost > 0.2 && s.depth > 0.72)
+          ? '#ffd4e4'
+          : (s.depth > 0.78 ? '#dff6ec' : '#8fd6b5');
+      ctx.globalAlpha = lerp(0.14, s.isNameSpark ? 0.56 : 0.44, s.depth) * (0.76 + 0.24 * sin(simTime * 1.6 + s.phase));
+      ctx.fillText(s.char, sx, sy);
+    }
+
+    // 3. Project 3D tree points + lights + glowing pink lily ornaments and depth-sort
+    const cosA = cos(rotAngle), sinA = sin(rotAngle);
+    const camDist = 2.35;
+    const renderList = [];
+    const baseFont = isMobile
+      ? clamp(scale * 0.0285, 10.5, 15.5)
+      : clamp(scale * 0.0235, 9.5, 16.5);
+
+    for (const p of treePoints) {
+      const reveal = smoothstep((simTime - p.reveal) / 0.55);
+      if (reveal <= 0.01) continue;
+      const rx = p.x * cosA - p.z * sinA;
+      const rz = p.x * sinA + p.z * cosA;
+      const persp = camDist / (camDist - rz);
+      const sx = cx + rx * scale * persp;
+      const sy = baseY - p.y * scale * persp;
+      renderList.push({ p, rx, rz, persp, sx, sy, reveal, type: 'pt' });
+    }
+
+    for (const l of lights) {
+      const reveal = smoothstep((simTime - l.reveal) / 0.55);
+      if (reveal <= 0.01) continue;
+      const rx = l.x * cosA - l.z * sinA;
+      const rz = l.x * sinA + l.z * cosA;
+      const persp = camDist / (camDist - rz);
+      const sx = cx + rx * scale * persp;
+      const sy = baseY - l.y * scale * persp;
+      renderList.push({ p: l, rx, rz, persp, sx, sy, reveal, type: 'light' });
+    }
+
+    for (const fl of lilyOrnaments) {
+      const reveal = smoothstep((simTime - fl.reveal) / 0.65);
+      if (reveal <= 0.01) continue;
+      const rx = fl.x * cosA - fl.z * sinA;
+      const rz = fl.x * sinA + fl.z * cosA;
+      if (rz < -0.18) continue;
+      const persp = camDist / (camDist - rz);
+      const sx = cx + rx * scale * persp;
+      const sy = baseY - fl.y * scale * persp;
+      renderList.push({ p: fl, rx, rz, persp, sx, sy, reveal, type: 'lily' });
+    }
+
+    // Back-to-front painter's sort
+    renderList.sort((a, b) => a.rz - b.rz);
+
+    // Draw tree points
+    for (const item of renderList) {
+      const { p, rx, rz, persp, sx, sy, reveal, type } = item;
+      const depthNorm = clamp((rz + 0.44) / 0.88); // 0 back .. 1 front
+      const waveDist = shimmerWave >= 0 ? abs(p.y - shimmerWave) : 9;
+      const waveBoost = waveDist < 0.14 ? (1 - waveDist / 0.14) : 0;
+
+      if (type === 'lily') {
+        const pulse = 0.86 + 0.16 * sin(simTime * 1.9 + p.phase);
+        const a = reveal * lerp(0.35, 0.98, depthNorm) * pulse;
+        const rPet = baseFont * 0.78 * persp;
+        glow(sx, sy, rPet * 2.5, '#ff6ea7', a * 0.36);
+        setFont(500, baseFont * 0.80 * persp);
+        for (let k = 0; k < 6; k++) {
+          const ang = p.rot + (k * TAU) / 6;
+          ctx.fillStyle = k % 2 === 0 ? '#ff8abb' : '#ffcbdf';
+          ctx.globalAlpha = a * 0.94;
+          ctx.fillText(NAME[k], sx + cos(ang) * rPet, sy + sin(ang) * rPet * 0.85);
+        }
+        ctx.fillStyle = '#fff1a3';
+        ctx.globalAlpha = a;
+        ctx.fillText('*', sx, sy);
+        continue;
+      }
+
+      if (type === 'light') {
+        const twinkle = 0.58 + 0.42 * sin(simTime * (TAU / p.period) + p.phase);
+        const alpha = reveal * lerp(0.28, 1.0, depthNorm) * clamp(twinkle + waveBoost * 0.5);
+        const lightColor = (celebrationBoost > 0.2 && p.hue !== 'ivory')
+          ? (p.hue === 'rose' ? '#ffc4d9' : '#ffb8d0')
+          : p.hue === 'gold' ? '#ffd580' : p.hue === 'rose' ? '#ff94b8' : '#fff8e8';
+        if (depthNorm > 0.35) {
+          glow(sx, sy, baseFont * 1.45 * persp, lightColor, alpha * 0.26);
+        }
+        setFont(500, baseFont * 1.15 * persp);
+        ctx.fillStyle = lightColor;
+        ctx.globalAlpha = clamp(alpha);
+        ctx.fillText(p.char, sx, sy);
+        continue;
+      }
+
+      if (p.kind === 'ground') {
+        setFont(300, baseFont * p.size * persp);
+        ctx.fillStyle = p.isPetal ? '#ff8abb' : '#7ec9a8';
+        ctx.globalAlpha = reveal * lerp(0.10, p.isPetal ? 0.46 : 0.26, depthNorm);
+        ctx.fillText(p.char, sx, sy);
+      } else if (p.kind === 'trunk') {
+        setFont(400, baseFont * p.size * persp);
+        ctx.fillStyle = depthNorm > 0.55 ? '#9d6c52' : '#593b2c';
+        ctx.globalAlpha = reveal * lerp(0.35, 0.88, depthNorm);
+        ctx.fillText(p.char, sx, sy);
+      } else if (p.kind === 'garland') {
+        const shimmer = 0.65 + 0.35 * sin(simTime * 2.1 - p.p * 12 + p.phase);
+        const gIdx = min(GOLD_TONES.length - 1, floor(clamp(depthNorm * 0.72 + shimmer * 0.28 + waveBoost * 0.4) * GOLD_TONES.length));
+        const col = celebrationBoost > 0.25 && waveBoost > 0.2 ? '#ffd4e4' : GOLD_TONES[gIdx];
+        setFont(500, baseFont * p.size * persp);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = reveal * lerp(0.24, 0.98, depthNorm) * clamp(0.8 + waveBoost * 0.3);
+        ctx.fillText(p.char, sx, sy);
+      } else {
+        // Pine needle spelled from "anjali", with soft moonlight + occasional rose-frost tip + celebration rose aurora
+        const directional = clamp(0.5 + (-rx * 0.75 + rz * 0.85 + p.y * 0.35) * 0.65);
+        const lit = clamp(depthNorm * 0.52 + directional * 0.38 + (p.rNorm - 0.5) * 0.35 + waveBoost * 0.38);
+        const toneIdx = min(PINE_TONES.length - 1, floor(lit * PINE_TONES.length));
+        setFont(400, baseFont * p.size * persp);
+        if (waveBoost > 0.45) {
+          ctx.fillStyle = '#ffcbdf';
+        } else if (celebrationBoost > 0.25 && lit > 0.66) {
+          ctx.fillStyle = '#ff94b8';
+        } else if (p.roseKiss && depthNorm > 0.55) {
+          ctx.fillStyle = '#ff8abb';
+        } else {
+          ctx.fillStyle = PINE_TONES[toneIdx];
+        }
+        ctx.globalAlpha = reveal * lerp(0.26, 0.95, depthNorm);
+        ctx.fillText(p.char, sx, sy);
+      }
+    }
+
+    // 4. Crowning Glowing Pink ASCII Lily-Star at apex (y = 0.945)
+    const starReveal = smoothstep((simTime - 1.05) / 0.75);
+    if (starReveal > 0.01) {
+      const starX = cx;
+      const starY = baseY - scale * 0.945;
+      const pulse = 0.92 + 0.12 * sin(simTime * 2.0);
+      const sFont = baseFont * 1.02;
+      glow(starX, starY, sFont * 4.4 * pulse, '#ff6ea7', 0.30 * starReveal);
+      glow(starX, starY, sFont * 2.6 * pulse, '#ffe5a3', 0.40 * starReveal);
+      ctx.save();
+      ctx.translate(starX, starY);
+      setFont(500, sFont);
+      // 6 luminous lily petals radiating like a Christmas star, spelled out of "anjali"
+      for (let pIdx = 0; pIdx < 6; pIdx++) {
+        const ang = -PI / 2 + (pIdx * TAU) / 6 + sin(simTime * 1.1 + pIdx) * 0.03;
+        for (let step = 1; step <= 3; step++) {
+          const dist = step * sFont * 0.88 * pulse;
+          const px = cos(ang) * dist;
+          const py = sin(ang) * dist * 0.88;
+          ctx.fillStyle = step === 1 ? '#ff6ea7' : step === 2 ? '#ffaacc' : '#fff2f7';
+          ctx.globalAlpha = starReveal * (1.0 - step * 0.14);
+          ctx.fillText(NAME[(pIdx + step - 1) % NAME.length], px, py);
+        }
+      }
+      // Golden lily stamen heart
+      setFont(500, sFont * 1.45);
+      ctx.fillStyle = '#fff9d6';
+      ctx.globalAlpha = starReveal;
+      ctx.fillText('*', 0, 1);
+      ctx.restore();
+    }
+
+    // 5. Gift Box (before unwrap) -> Stardust dispersal + Blooming Pink ASCII Lily & "anjali" Gift Tag (after unwrap)
+    const giftReveal = smoothstep((simTime - 1.35) / 0.7);
+    const gx = cx;
+    const gy = baseY - scale * 0.045;
+    const gCellW = isMobile
+      ? clamp(scale * 0.0145, 6.4, 8.8)
+      : clamp(scale * 0.0112, 5.8, 9.2);
+    const gCellH = gCellW * 1.60;
+    const gw = GIFT_ART[0].length * gCellW;
+    const gh = GIFT_ART.length * gCellH;
+    giftBox.x = gx;
+    giftBox.y = gy;
+    giftBox.w = max(84, gw + 36);
+    giftBox.h = max(72, gh + 36);
+
+    if (giftReveal > 0.01) {
+      // Soft dark backing behind gift/tag so ASCII characters stay razor-sharp in front of the trunk
+      glow(gx, gy, gw * 0.52, '#020505', 0.78 * giftReveal);
+      // Warm rose-gold halo under gift
+      const giftGlowAlpha = unwrapped
+        ? 0.22 * smoothstep(unwrapAge / 0.8)
+        : (0.20 + 0.06 * sin(simTime * 2.0)) * giftReveal;
+      glow(gx, gy, gw * 0.78, '#ff8fb3', giftGlowAlpha);
+
+      // Wrapped gift (or scattering into stardust when unwrapped)
+      if (!unwrapped || unwrapAge < 2.1) {
+        const gFont = gCellH * 0.92;
+        ctx.font = `500 ${gFont.toFixed(1)}px ${MONO}`;
+        for (const cell of giftCells) {
+          const f = unwrapped ? clamp((unwrapAge - cell.delay) / cell.dur) : 0;
+          if (f >= 1) continue;
+          const ease = 1 - pow(1 - f, 3);
+          const bx = gx + cell.nx * gw + cell.vx * scale * 0.42 * ease + sin(cell.phase + f * 4.5) * cell.swirl * ease;
+          const by = gy + cell.ny * gh + cell.vy * scale * 0.42 * ease;
+          const fade = unwrapped ? pow(1 - f, 1.55) : 1;
+          const breath = unwrapped ? 1 : (0.9 + 0.1 * sin(simTime * 2.4 + cell.phase));
+          ctx.fillStyle = cell.isRibbon
+            ? (cell.ch === '*' ? '#fff6dc' : '#ff99bd')
+            : (cell.isFill ? '#7a5a44' : '#ffe2a8');
+          ctx.globalAlpha = clamp(giftReveal * fade * breath * (cell.isFill ? 0.55 : 0.96));
+          ctx.fillText(cell.ch, bx, by);
+        }
+      }
+
+      // Unwrapped glowing ASCII pink lily blooming atop her "anjali" gift tag right under the tree
+      if (unwrapped) {
+        const bloomP = smoothstep((unwrapAge - 0.22) / 0.85);
+        if (bloomP > 0.01) {
+          const ly = gy - gCellH * 3.1;
+          const lr = gCellW * 4.4 * bloomP;
+          glow(gx, ly, lr * 1.9, '#ff6ea7', 0.34 * bloomP);
+          setFont(500, gCellH * 0.88);
+          for (let pIdx = 0; pIdx < 6; pIdx++) {
+            const ang = -PI / 2 + (pIdx * TAU) / 6 + sin(simTime * 1.2 + pIdx) * 0.04;
+            for (let step = 1; step <= 3; step++) {
+              const frac = step / 3;
+              const px = gx + cos(ang) * lr * frac;
+              const py = ly + sin(ang) * lr * frac * 0.72;
+              ctx.fillStyle = step === 3 ? '#ffebec' : step === 2 ? '#ff8abb' : '#e63772';
+              ctx.globalAlpha = bloomP * (1.05 - frac * 0.12);
+              ctx.fillText(NAME[(pIdx + step) % NAME.length], px, py);
+            }
+          }
+          glow(gx, ly, gCellW * 2.1, '#fff1a3', 0.45 * bloomP);
+          ctx.fillStyle = '#fff6bd';
+          ctx.globalAlpha = bloomP;
+          ctx.fillText('*', gx, ly);
+        }
+
+        const tw = TAG_ART[0].length * (gCellW * 1.12);
+        const th = TAG_ART.length * (gCellH * 1.05);
+        const tFont = gCellH * 1.02;
+        setFont(500, tFont);
+        for (const cell of tagCells) {
+          const a = smoothstep((unwrapAge - cell.delay) / 0.65);
+          if (a <= 0.01) continue;
+          const lift = (1 - a) * 10;
+          const tx = gx + cell.nx * tw;
+          const ty = gy + cell.ny * th + lift;
+          ctx.fillStyle = cell.isName
+            ? '#ffc4d9'
+            : (cell.isBow ? '#ff94b8' : '#ffe2a8');
+          ctx.globalAlpha = a * (cell.isName ? 1 : 0.85);
+          ctx.fillText(cell.ch, tx, ty);
+        }
+      }
+    }
+
+    // 6. Celebratory drifting sparkles
+    for (const sp of sparkles) {
+      const lifeRatio = sp.age / sp.life;
+      const alpha = pow(1 - lifeRatio, 1.45) * (0.75 + 0.25 * sin(sp.age * 8 + sp.phase));
+      ctx.font = `500 ${sp.size.toFixed(1)}px ${MONO}`;
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = clamp(alpha);
+      ctx.fillText(sp.char, sp.x, sp.y);
+    }
+
+    // 7. Soft optical bloom pass (downsampled additive glow for authentic holiday radiance)
+    ctx.globalAlpha = 1;
+    bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+    bloomCtx.imageSmoothingQuality = 'high';
+    bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.26 + 0.08 * celebrationBoost;
+    ctx.drawImage(bloomCanvas, 0, 0, vw, vh);
+    ctx.globalCompositeOperation = 'source-over';
+
+    ctx.restore();
+  }
+
+  // Main animation loop
+  let rafId = 0;
+  function loop(now) {
+    const dt = min(0.05, max(0, (now - lastNow) / 1000));
+    lastNow = now;
+    render(dt);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // Hit-test gift box
+  function isOverGift(clientX, clientY) {
+    if (unwrapped || simTime < 1.2) return false;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    return abs(x - giftBox.x) <= giftBox.w * 0.6 && abs(y - giftBox.y) <= giftBox.h * 0.65;
+  }
+
+  // Pointer interaction: drag to spin the 3D tree, tap gift to unwrap, tap tree for golden light ripple
+  canvas.addEventListener('pointerdown', (e) => {
+    dragActive = true;
+    dragLastX = e.clientX;
+    dragMoved = 0;
+    canvas.classList.add('is-dragging');
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (dragActive) {
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragMoved += abs(dx);
+      rotAngle += dx * 0.0075;
+      rotVel = clamp(dx * 0.08, -2.2, 2.2);
+      if (paused) render(0);
+    } else {
+      canvas.classList.toggle('over-gift', isOverGift(e.clientX, e.clientY));
+    }
+  });
+
+  function endDrag(e) {
+    if (!dragActive) return;
+    dragActive = false;
+    canvas.classList.remove('is-dragging');
+    if (dragMoved < 8) {
+      if (isOverGift(e.clientX, e.clientY)) {
+        triggerUnwrap();
+      } else {
+        // Gentle golden shimmer wave up the tree wherever she taps
+        shimmerWave = 0;
+        const rect = canvas.getBoundingClientRect();
+        spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 18, 'mixed', 0.65);
+        if (paused) render(0);
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // Unwrap button
+  unwrapBtn.addEventListener('click', triggerUnwrap);
+
+  // Runaway "no" button — smooth, playful, deadpan nonchalant dodges
+  const NO_QUIPS = [
+    'no',
+    'nice try, anjali',
+    'wrong button',
+    'too slow',
+    'not happening',
+    'be serious',
+    'just click deal',
+    'still trying?'
+  ];
+  let dodgeCount = 0;
+  let noPos = { x: 0, y: 0 };
+  let noRoaming = false;
+  let lastDodgeAt = 0;
+
+  function dodgeNoButton(pointerX, pointerY) {
+    if (!unwrapped || askWrap.classList.contains('answered')) return;
+    const now = performance.now();
+    if (now - lastDodgeAt < 140) return;
+    lastDodgeAt = now;
+
+    const prevRect = btnNo.getBoundingClientRect();
+    if (!noRoaming) {
+      // Detach smoothly from its exact current spot into fixed viewport space
+      noRoaming = true;
+      noPos.x = prevRect.left;
+      noPos.y = prevRect.top;
+      document.body.appendChild(btnNo);
+      btnNo.classList.add('roaming');
+      btnNo.style.transform = `translate3d(${noPos.x}px, ${noPos.y}px, 0)`;
+      // Force layout before animating to new coordinates
+      void btnNo.offsetWidth;
+    }
+
+    // Little sparkle puff where the button escaped from
+    spawnBurst(prevRect.left + prevRect.width / 2, prevRect.top + prevRect.height / 2, 10, 'mixed', 0.45);
+
+    dodgeCount++;
+    btnNo.textContent = NO_QUIPS[min(dodgeCount, NO_QUIPS.length - 1)];
+    if (dodgeCount >= 3) btnYes.classList.add('glow-up');
+
+    const bw = btnNo.offsetWidth || 120;
+    const bh = btnNo.offsetHeight || 44;
+    const padX = 16;
+    const padTop = 70;
+    const padBot = 28;
+    const maxX = max(padX, vw - bw - padX);
+    const maxY = max(padTop, vh - bh - padBot);
+    const yesRect = btnYes.getBoundingClientRect();
+    const ctrlRect = motionBtn.getBoundingClientRect();
+
+    // Pick a candidate spot far from the pointer, far from previous spot, and clear of "fine, deal" and top control
+    let bestX = padX, bestY = padTop, bestScore = -1;
+    for (let i = 0; i < 28; i++) {
+      const cx = lerp(padX, maxX, Math.random());
+      const cy = lerp(padTop, maxY, Math.random());
+      const centerX = cx + bw / 2;
+      const centerY = cy + bh / 2;
+      const overlapsYes =
+        cx < yesRect.right + 18 && cx + bw > yesRect.left - 18 &&
+        cy < yesRect.bottom + 16 && cy + bh > yesRect.top - 16;
+      const overlapsCtrl =
+        cx < ctrlRect.right + 12 && cx + bw > ctrlRect.left - 12 &&
+        cy < ctrlRect.bottom + 12 && cy + bh > ctrlRect.top - 12;
+      if (overlapsYes || overlapsCtrl) continue;
+      const dPtr = pointerX != null ? hypot(centerX - pointerX, centerY - pointerY) : 260;
+      const dPrev = hypot(cx - noPos.x, cy - noPos.y);
+      const score = min(dPtr, 360) + min(dPrev, 260);
+      if (score > bestScore) {
+        bestScore = score;
+        bestX = cx;
+        bestY = cy;
+      }
+    }
+
+    noPos.x = bestX;
+    noPos.y = bestY;
+    const scaleFactor = dodgeCount >= 7 ? max(0.76, 1 - (dodgeCount - 6) * 0.04) : 1;
+    btnNo.style.transform = `translate3d(${bestX.toFixed(1)}px, ${bestY.toFixed(1)}px, 0) scale(${scaleFactor.toFixed(2)})`;
+  }
+
+  function resetNoButton() {
+    dodgeCount = 0;
+    noRoaming = false;
+    btnNo.classList.remove('roaming', 'gone');
+    btnYes.classList.remove('glow-up');
+    btnNo.style.removeProperty('transform');
+    btnNo.textContent = NO_QUIPS[0];
+    if (btnNo.parentNode !== choicesEl) choicesEl.appendChild(btnNo);
+  }
+
+  // Run away on hover, instant touchstart (iOS/Android), pointerdown, tap, or mouse getting close
+  btnNo.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const t = e.touches && e.touches[0];
+    dodgeNoButton(t ? t.clientX : null, t ? t.clientY : null);
+  }, { passive: false });
+  btnNo.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') dodgeNoButton(e.clientX, e.clientY);
+  });
+  btnNo.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dodgeNoButton(e.clientX, e.clientY);
+  });
+  btnNo.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dodgeNoButton(e.clientX, e.clientY);
+  });
+  btnNo.addEventListener('focus', () => {
+    dodgeNoButton(noPos.x + 40, noPos.y + 20);
+    btnYes.focus({ preventScroll: true });
+  });
+
+  // Magnetic proximity dodge on desktop mouse move once roaming
+  window.addEventListener('pointermove', (e) => {
+    if (!noRoaming || e.pointerType !== 'mouse' || askWrap.classList.contains('answered')) return;
+    const r = btnNo.getBoundingClientRect();
+    const dx = max(r.left - e.clientX, 0, e.clientX - r.right);
+    const dy = max(r.top - e.clientY, 0, e.clientY - r.bottom);
+    if (hypot(dx, dy) < 42) dodgeNoButton(e.clientX, e.clientY);
+  });
+
+  // Nonchalant "fine, deal" finale
+  function showYes() {
+    askWrap.classList.add('answered');
+    btnNo.classList.add('gone');
+    replyText.innerHTML = 'best christmas already. <span class="accent">text me &lt;3</span>';
+    replyActions.innerHTML = '<button type="button" class="tiny-link" id="btn-replay">watch again</button>';
+    celebrationBoost = 1;
+    shimmerWave = 0;
+    finaleAge = 0;
+    spawnBurst(treeCenter.x, treeCenter.y - treeCenter.scale * 0.25, 65, 'rose', 1.25);
+    spawnBurst(giftBox.x, giftBox.y, 44, 'mixed', 1.05);
+    document.querySelector('#btn-replay').addEventListener('click', resetExperience);
+  }
+
+  function resetExperience() {
+    unwrapped = false;
+    unwrapAge = 0;
+    shimmerWave = -1;
+    celebrationBoost = 0;
+    finaleAge = -1;
+    simTime = paused ? 4.0 : 0;
+    sparkles.length = 0;
+    resetNoButton();
+    mainEl.classList.remove('unwrapped');
+    askWrap.classList.remove('answered');
+    if (paused) {
+      mainEl.classList.add('ready');
+      render(0);
+    } else {
+      mainEl.classList.remove('ready');
+    }
+  }
+
+  btnYes.addEventListener('click', showYes);
+
+  // Pause / Play toggle (WCAG 2.2.2)
+  motionBtn.addEventListener('click', () => {
+    paused = !paused;
+    updateMotionLabel();
+    if (!paused) lastNow = performance.now();
+    render(0);
+  });
+
+  reducedMotion.addEventListener('change', (e) => {
+    paused = e.matches;
+    if (paused && simTime < 3.5) {
+      simTime = 4.0;
+      mainEl.classList.add('ready');
+    }
+    updateMotionLabel();
+    render(0);
+  });
+
+  function handleResize() {
+    resize();
+    if (noRoaming) {
+      noPos.x = clamp(noPos.x, 16, max(16, vw - (btnNo.offsetWidth || 120) - 16));
+      noPos.y = clamp(noPos.y, 70, max(70, vh - (btnNo.offsetHeight || 44) - 28));
+      btnNo.style.transform = `translate3d(${noPos.x.toFixed(1)}px, ${noPos.y.toFixed(1)}px, 0)`;
+    }
+    render(0);
+  }
+  window.addEventListener('resize', handleResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleResize);
+  }
+
+  // Boot
+  buildGiftGeometry();
+  resize();
+  updateMotionLabel();
+  if (paused) mainEl.classList.add('ready');
+  render(0);
+  rafId = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
