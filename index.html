@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030104">
-<title>anjali</title>
+<title>stuti</title>
+<meta name="description" content="Glowing pink ASCII lilies blooming for Stuti.">
+<meta property="og:title" content="stuti">
+<meta property="og:description" content="Glowing pink ASCII lilies blooming for Stuti.">
 <style>
   :root { color-scheme: dark; background: #030104; }
   body { margin: 0; }
@@ -30,8 +33,7 @@
   #note:focus-visible { outline: 1px dashed #ffe1ab; outline-offset: 3px; }
   #note:disabled { opacity: 1; cursor: default; }
   #note:enabled:hover { text-shadow: 0 0 12px #ffac54; }
-  #note:enabled:hover span { color: #ffbfd6;
-  }
+  #note:enabled:hover span { color: #ffbfd6; }
   #note span { color: #ff93b7; text-shadow: 0 0 10px #ff477f99; }
   .light {
     font-family: Menlo, Consolas, monospace;
@@ -52,24 +54,15 @@
       to { transform: translateY(-3px) scale(1.08); opacity: var(--strength); }
     }
   }
-
-  #gaze { inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
-  main.intro #gaze { transition:none }
-  main.reveal #gaze { opacity:.94 }
-  main.reveal .flower,main.reveal #garden { opacity:.055 }
-  @media(prefers-reduced-motion:no-preference) {
-    canvas { transition:opacity .8s ease }
-  }
 </style>
 </head>
 <body>
-<main aria-label="anjali">
+<main aria-label="stuti">
   <canvas id="garden" role="img" aria-label="Three luminous pink ASCII lilies with rippling, translucent petals, slender gold stems and scattered points of light against black."></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
   <canvas class="flower" aria-hidden="true"></canvas>
-  <canvas id="gaze" aria-hidden="true"></canvas>
-  <button type="button" id="note" aria-label="anjali, replay the bloom">anjali <span>&lt;3</span></button>
+  <button type="button" id="note" aria-label="stuti, replay the bloom">stuti <span>&lt;3</span></button>
 </main>
 <script>
 (() => {
@@ -386,7 +379,7 @@
   // Keep one arrangement through resizes, then reshuffle on replay.
   const shuffle=()=>Math.floor(Math.random()*4294967296);
   let arrangement=shuffle();
-  const nameText='anjali';
+  const nameText='stuti';
   const tones=['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee'];
   // Read a rectangular type cell. Keep narrow bright rims and gold
   // anthers even when they occupy much less than one character.
@@ -590,30 +583,11 @@
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     note.disabled=still.matches;
-    note.setAttribute('aria-label',still.matches?'anjali':'anjali, replay the bloom');
-    const opening=intro && !still.matches;
-    const start=performance.now();
-    resetEyes();
-    if(opening){
-      paintStems(0);
-      heads.forEach(head=>paintHead(head,-1));
-      note.style.opacity=0;
-      scene.classList.add('intro');
-    }
+    note.setAttribute('aria-label',still.matches?'stuti':'stuti, replay the bloom');
+    const start=performance.now()-(intro && !still.matches?0:2700);
     let last=-1,active=-1;
     function tick(now) {
-      const t=max(0,(now-start)/1000);
-      if(opening && scene.classList.contains('intro')) {
-        if(t<5.55) {
-          gaze.style.opacity=.96*clamp(t/.48)*clamp((5.55-t)/.75);
-          blink(blinkPulse(t,1.05,.13,.05,.22),t);
-        } else resetEyes();
-      }
-      if(opening && t<2.55) {
-        frame=requestAnimationFrame(tick);
-        return;
-      }
-      const age=opening?t-2.55:2.7+t;
+      const age=max(0,(now-start)/1000);
       if(age-last < (age < 2.6 ? .03 : .045)) {
         frame=requestAnimationFrame(tick);
         return;
@@ -667,7 +641,6 @@
     garden.width=Math.round(width*ratio); garden.height=Math.round(height*ratio);
     const ctx=garden.getContext('2d');
     ctx.scale(unit*ratio,unit*ratio); ctx.translate(width/(2*unit),0);
-    resizeEyes(width,height,ratio);
     stems(ctx,points,end,grid);
     heads.length=0;
     flowers.forEach((canvas,id)=>{
@@ -678,249 +651,8 @@
     note.style.top=height*.926+'px';
     play(first);
   }
-  const gaze=document.querySelector('#gaze');
-  const ink=gaze.getContext('2d');
-  const eyeRamp=' .,:;-~=+*#%@';
-  const eyeArt=[
-    "                                    .......................................,,,,,,...........................",
-    "                    .......................................,,,,,,,,,,,,,,::::::,,,,,,,,,,,,,,,,,,,,,................",
-    "                 ........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,::::::::::::::::::::::::::::::,,,,,,,,,,,,................",
-    "               ......,,,,,,,,,,,,,,::,,,,,,,,,,,,,,,,,,::::::::::::::;;;;;;;;;;;;;:::;;;;;;:::::::::::,,,,,,,,,,............",
-    "             ....,,,,,,,::::::::::::::::::::::::::::::::::::::;;;;;;;;-----------:+%~:;;;;;;;;;;;;:::::::::,,,,,,,,,,.......",
-    "           ...,,,,:::::::::;;;;;;;;;;;:;:::;;;;;;;;;;;;;;;;;;;;;;;;----~---------:#@-:-;---;;;;;;;;;;;::::::::,,,,,,,,,,,.,.",
-    "         ..,,,,,::::::;::;;;;;----;;;;;;;--;;;;;;;;;;;;;;;;;;;---------~----~~~~;*@@------------;;;;;;;;;;;::::::::,,,,,,,,.",
-    "       ...,,,::::::;;;;:;--------;;;;;;;;;;:;;;;;;;;;;;;-------------------~~~~~-=%~;-------------;-;;;;;;;;;::,,,,,,,,,,,,.",
-    "      ..,,,::::::;;;;;--~~~~~-;::,,,,,,,,,,,....,,:;;;;;;;;------------------~~~~-;-----------------;;;;;:::,,....        ..  .",
-    "     ..,,,:::::;;;;;----;;:::,,:,,,   ..           ..,,,::::;;;;--------------~~-~~-----------;;;;:::,,...           ......  ....",
-    "     ..,,::::;;;;--~;:::,. .,,,.,:::,,..       ...   ....,:::::::::;;;;--------------------;;;;::,,,.... . .......,,,,,,,........",
-    "     .,,:::;;;;---:,,,,:;~=++=+=~~~--;;:,,........  .,,..,::::,,,,,:::;;-----------------;;;,,,,,,,,.......,,,::;;;-;;;;;:,......",
-    "     .,,::;;;;-;,  ::;-~+**++====~~~~----;;;::::::,,,,:,,,::::::::,,::;;----------------;;;;::,,,,,,,...,,,,,,::;;;;;;;;;-, .....",
-    "    ..,,:;;;;;:,.:;~~~=+++=======~--:::,,,...,,,,,,::;;;:;;;;-;;;;;;;;;----------------;;;;;;:;;::,.     .,,,,,,:;:;;;;;-;.......",
-    "    ..,,:;;;;;;-~~~~~========~-;:,,::,::,,,           ,:;;;-------------~~~~--------;;;;;;:;;;,.       ..,,,,,:,,,.:;;;;;, ......",
-    "    ..,,:;;;-------~~~~=~~~-:.,:-+*+~~-::,.              :;;;-------~~~~~~~~~-----;;;;;:;;;;,                  .,,,,:;;;:,.......",
-    "    ..,,:;;---------~~~-;:..:~#@@#-.             .   .    .:;;----~~~~~~~~~~~---;;;;:::::,.                ,=~:.  ,,:::;:.........",
-    "    ..,,:;;----------;:,,:-=+=-.    ~; ;         ,;,        ,;-------~~~~~-----;;;:::::,.    ..  .      .: .+**~,. .,,,::........",
-    "    ..,,:;;---------;;---;:,    :*%%@-~;      ., .~-;,       ,;;-------------;;;;::::,,.   ...,. .      ;~ :+++;:;;:;:::,........",
-    "     .,,::;;;-----------;,,.;-*%%%%%%=        .  ;---:.      .:;;-----------;;::::::,,..  ..,,::.   .. .;:.+++=:;;;;;;;;: ......",
-    "     ..,,:;;;;;;;--;--;;-~-~=~-+#####%:         :~-~;,.      .:;;;------;;;;;:::::,,,....,,..,:;:,       ,=+==;:::;;;;;;,  .....",
-    "     ..,,:::;;;;;;;;;;;-~=------==+**##*:     .;-;:,         .:;;;;;---;;;;::::,:,,,.....      .,,:,.,:;~=~--:,,::;;;;;;,  ....",
-    "     ...,,:::::::;;;;;;;-~~;;;~~;;;;::;-~;,:,,,,.    ..      .:;;;;;;;;;;;::::,,,,,.....    .......,,,,:,,..,,,,::::::::,",
-    "      ..,,,::::::::::::::;--;;;;;--;,,,,..,,.......,...    ..,:;;;:::;;;;::::,,,,,..............,,,,,,,,,,,,,:::::::::::,",
-    "      ...,,,,,,:::::::::::::;;;;;;;;;;;:,,,,,.........    ..,,::::::::::::::,,,,..................,,,,,,::::,,,,,,,::,:,,",
-    "       ...,,,,,,,,,,,,,,,,,:::::::::::::,,,,,........    ..,,,::::::::::::,,,,,.....................,,,,,,,,,,,,,,,,,,,,.",
-    "        .....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.....    ......,,,,,,,,,,,,,,,,,,,,...........................,,,,,,,,,,,,,,,.",
-    "          ....................................................,,,,,,,,,,,,........            ...........................",
-    "                        .........                          ........"
-  ];
-  const eyeCols=136, eyeRows=eyeArt.length;
-  const atlas=surface(eyeRamp.length*32,2*32), pen=atlas.getContext('2d');
-  typography(pen,24);
-  for(let i=1;i<eyeRamp.length;i++){
-    const ch=eyeRamp[i];
-    const rose=tones[min(10,floor((i/(eyeRamp.length-1))*11))];
-    pen.fillStyle=rose; pen.shadowColor=rose; pen.shadowBlur=i>8?6:3;
-    pen.fillText(ch,i*32+16,16);
-    const gold=i>=10?'#fff6bd':'#ffda8e';
-    pen.fillStyle=gold; pen.shadowColor=gold; pen.shadowBlur=7;
-    pen.fillText(ch,i*32+16,48);
-  }
-  const strands=[];
-  const cellW=13.2, cellH=21.8;
-  const artW=eyeCols*cellW, artH=eyeRows*cellH;
-  const eyeView={w:1280,h:800,ratio:1,cx:640,cy:360,scale:.5};
-  function resizeEyes(width,height,ratio){
-    gaze.width=Math.round(width*ratio);
-    gaze.height=Math.round(height*ratio);
-    eyeView.w=width; eyeView.h=height; eyeView.ratio=ratio;
-    eyeView.cx=width/2; eyeView.cy=height*.45;
-    eyeView.scale=min(width*.90/artW,height*.46/artH);
-    prior=-1;
-  }
-  const eyeSockets=[
-    {c0:40,rx:16.5,top:14.3,topArc:4.4,bot:21.8,botArc:2.9},
-    {c0:104,rx:15.0,top:14.8,topArc:4.0,bot:21.4,botArc:2.6}
-  ];
-  function socketBounds(s,c){
-    const u=(c-s.c0)/s.rx;
-    if(abs(u)>=1) return null;
-    const u2=u*u;
-    return {u,top:s.top+s.topArc*u2,bot:s.bot-s.botArc*u2};
-  }
-  function blinkPulse(t,start,closeDur=.13,holdDur=.05,openDur=.22){
-    const dt=t-start;
-    if(dt<=0) return 0;
-    if(dt<closeDur){ const p=dt/closeDur; return .5-.5*cos(PI*p); }
-    if(dt<closeDur+holdDur) return 1;
-    const op=(dt-closeDur-holdDur)/openDur;
-    if(op<1) return .5+.5*cos(PI*op);
-    return 0;
-  }
-  seed=42071;
-  for(let r=0;r<eyeRows;r++){
-    const line=eyeArt[r];
-    for(let c=0;c<line.length;c++){
-      const lvl=eyeRamp.indexOf(line[c]);
-      if(lvl<=0) continue;
-      const u=(c+.5)/eyeCols, v=(r+.5)/eyeRows;
-      const x=(u-.5)*artW, y=(v-.5)*artH;
-      const gL=exp(-(((u-.30)/.25)**2+((v-.56)/.32)**2));
-      const gR=exp(-(((u-.77)/.23)**2+((v-.55)/.31)**2));
-      const gB=.95*exp(-(((u-.60)/.14)**2+((v-.24)/.19)**2));
-      const gM=.70*exp(-(((u-.53)/.23)**2+((v-.50)/.26)**2));
-      const soft=clamp(1-(1-gL)*(1-gR)*(1-gB)*(1-gM));
-      const bx=clamp(min(u,1-u)/.08), by=clamp(min(v,1-v)/.12);
-      const edge=pow(soft*bx*bx*(3-2*bx)*by*by*(3-2*by),1.25);
-      const isBindi=r>=3 && r<=8 && c>=77 && c<=88 && lvl>=7;
-      const isSpark=isBindi || lvl>=11;
-      const dist=Math.hypot((u-.5)*1.25,(v-.5)*1.5);
-      const baseAngle=Math.atan2(y,x)+range(-1.45,1.45);
-      const speed=range(.34,1.18);
-      let eyeSlot=-1, browDip=0;
-      for(const s of eyeSockets){
-        const b=socketBounds(s,c+.5);
-        if(b){
-          if(r+.5>=b.top-.4 && r+.5<=b.bot+.4){
-            eyeSlot=clamp((r+.5-b.top)/max(.5,b.bot-b.top));
-          } else if(r+.5<b.top && r>=8){
-            browDip=max(browDip,(1-b.u*b.u)*clamp((r-7)/6));
-          }
-        }
-      }
-      strands.push({
-        x,y,lvl,gold:isBindi?1:0,spark:isSpark,eyeSlot,browDip,
-        edge:isBindi?1:clamp(edge*1.15),
-        enter:dist*.50+range(0,.18),
-        release:2.08+range(0,1.12)+dist*.18,
-        dur:range(1.65,2.35),
-        dx:cos(baseAngle)*speed,
-        dy:sin(baseAngle)*speed-range(.04,.22),
-        swirlX:range(28,110),
-        swirlY:range(22,90),
-        freq:range(2.0,3.6),
-        phase:range(0,TAU)
-      });
-    }
-  }
-  let prior=-1;
-  function blink(amount,time=0){
-    const resting=time===0;
-    const b=clamp(amount);
-    const state=resting?-10-Math.round(b*200):Math.round(time*60)+Math.round(b*200)*10000;
-    if(prior===state) return;
-    prior=state;
-    const {w:vw,h:vh,ratio,cx,cy,scale}=eyeView;
-    const span=max(vw,vh);
-    ink.save();
-    ink.resetTransform();
-    ink.clearRect(0,0,gaze.width,gaze.height);
-    ink.scale(ratio,ratio);
-    const auraFade=resting?1:clamp(time/.75)*clamp((4.1-time)/1.5);
-    if(auraFade>0){
-      const rEye=artW*scale*.30;
-      glow(ink,cx-artW*scale*.20,cy+artH*scale*.04,rEye,'#c8346e',.13*auraFade);
-      glow(ink,cx+artW*scale*.25,cy+artH*scale*.03,rEye*.92,'#c8346e',.11*auraFade);
-      glow(ink,cx+artW*scale*.10,cy-artH*scale*.26,rEye*.42,'#ffda8e',.10*auraFade);
-    }
-    ink.globalCompositeOperation='lighter';
-    const baseSize=25*scale;
-    for(const p of strands){
-      const appear=resting?1:clamp((time-p.enter)/.48);
-      if(appear<=0) continue;
-      const f=resting?0:clamp((time-p.release)/p.dur);
-      if(f>=1) continue;
-      let lidVis=1;
-      if(p.eyeSlot>=0 && b>0){
-        lidVis=clamp((p.eyeSlot-(b*1.12-.10))/.22);
-        if(lidVis<=0) continue;
-      }
-      const ease=1-(1-f)**3;
-      const lift=(1-appear)**2;
-      const travel=span*ease;
-      const dip=p.browDip*b*4.5*scale*(1-ease);
-      const px=cx+p.x*scale*(1-.07*lift)+p.dx*travel+sin(p.phase+f*p.freq)*p.swirlX*ease;
-      const py=cy+p.y*scale*(1-.07*lift)-14*scale*lift+dip+p.dy*travel+cos(p.phase*1.3+f*p.freq*.85)*p.swirlY*ease;
-      const size=baseSize*(1+.48*ease);
-      const fade=resting?1:((1-f)**1.7);
-      const glint=resting?1:(p.spark?(.88+.18*sin(time*4.2+p.phase)):1);
-      ink.globalAlpha=clamp(p.edge*appear*fade*glint*lidVis);
-      ink.drawImage(atlas,p.lvl*32,p.gold*32,32,32,px-size/2,py-size/2,size,size);
-    }
-    if(b>.03){
-      const lidAlpha=clamp(b*1.35)*(resting?1:clamp(time/.5)*clamp((2.25-time)/.35));
-      if(lidAlpha>0){
-        for(const s of eyeSockets){
-          const cStart=ceil(s.c0-s.rx+1), cEnd=floor(s.c0+s.rx-1);
-          for(let c=cStart;c<=cEnd;c++){
-            const sb=socketBounds(s,c+.5);
-            if(!sb) continue;
-            const arch=1-sb.u*sb.u;
-            const rLid=lerp(sb.top,sb.bot-.25*arch,b);
-            const lx=cx+(((c+.5)/eyeCols-.5)*artW)*scale;
-            const ly=cy+((rLid/eyeRows-.5)*artH)*scale;
-            const edgeFade=clamp(arch*2.2);
-            // Soft closed-lid skin sheen just above the sweeping lash line
-            for(let k=1;k<=3;k++){
-              const rSkin=rLid-k*.95;
-              if(rSkin<sb.top-.2) break;
-              const sy=cy+((rSkin/eyeRows-.5)*artH)*scale;
-              ink.globalAlpha=lidAlpha*edgeFade*.34*(1-k*.22);
-              ink.drawImage(atlas,3*32,0,32,32,lx-baseSize*.46,sy-baseSize*.46,baseSize*.92,baseSize*.92);
-            }
-            // Sweeping luminous lash line
-            const lashLvl=arch>.45?7:5;
-            ink.globalAlpha=lidAlpha*edgeFade*.85;
-            ink.drawImage(atlas,lashLvl*32,0,32,32,lx-baseSize*.5,ly-baseSize*.5,baseSize,baseSize);
-          }
-        }
-      }
-    }
-    ink.restore();
-  }
-  let revealFrame=0;
-  function stopRevealBlink(){
-    cancelAnimationFrame(revealFrame);
-    revealFrame=0;
-  }
-  function startRevealBlink(){
-    stopRevealBlink();
-    if(still.matches){ blink(0,0); return; }
-    const t0=performance.now();
-    function step(now){
-      if(!scene.classList.contains('reveal')){ revealFrame=0; return; }
-      const rt=(now-t0)/1000;
-      const b=max(blinkPulse(rt,.85,.13,.05,.22),blinkPulse(rt,3.15,.13,.05,.22));
-      blink(b,0);
-      revealFrame=requestAnimationFrame(step);
-    }
-    revealFrame=requestAnimationFrame(step);
-  }
-  function resetEyes(){
-    stopRevealBlink();
-    blink(0,0);
-    gaze.style.removeProperty('opacity');
-    scene.classList.remove('intro');
-  }
-  let hide;
-  function reveal(){
-    if(scene.classList.contains("intro")) return;
-    clearTimeout(hide);
-    const shown=scene.classList.toggle('reveal');
-    if(shown){
-      startRevealBlink();
-      hide=setTimeout(()=>{scene.classList.remove('reveal');stopRevealBlink();},4800);
-    } else {
-      stopRevealBlink();
-    }
-  }
-  scene.tabIndex=0;
-  scene.setAttribute('aria-label','anjali. Tap the bouquet or press Enter to reveal her eyes.');
-  scene.addEventListener('click',e=>{if(!note.contains(e.target)) reveal()});
-  scene.addEventListener('keydown',e=>{
-    if(e.target===scene && e.key==='Enter') reveal();
-  });
   draw();
   note.addEventListener('click',()=>{
-    scene.classList.remove('reveal');
     arrangement=shuffle();
     w=0;
     draw();
