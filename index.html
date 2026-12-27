@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070402">
 <title>for you</title>
-<meta name="description" content="A constellation of glowing ASCII stars gathering into a glance.">
+<meta name="description" content="Wait for the stars to gather — recognize who this constellation looks like?">
 <meta property="og:title" content="for you">
 <meta property="og:description" content="Wait for the stars to gather.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070402'/%3E%3Cpath d='M8 32 Q32 14 56 32 Q32 50 8 32 Z' fill='none' stroke='%23ffd27d' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='32' r='7.5' fill='%23ffaa44'/%3E%3Ccircle cx='29.5' cy='29.5' r='2.3' fill='%23fff8e0'/%3E%3Ccircle cx='32' cy='13' r='2.4' fill='%23ffe69e'/%3E%3C/svg%3E">
@@ -20,10 +20,10 @@
     --bg-edge: #030201;
     --ink-gold: #ffe5ad;
     --ink-gold-soft: rgba(255, 229, 173, 0.74);
-    --ink-gold-dim: rgba(255, 229, 173, 0.50);
+    --ink-gold-dim: rgba(255, 229, 173, 0.54);
     --ink-accent: #ffb65c;
     --ink-accent-bright: #ffe6a8;
-    --aura-a: rgba(255, 166, 74, 0.14);
+    --aura-a: rgba(255, 166, 74, 0.15);
     --aura-b: rgba(255, 214, 128, 0.08);
     --pill-bg: rgba(16, 10, 5, 0.56);
     --pill-border: rgba(255, 224, 162, 0.16);
@@ -48,7 +48,7 @@
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(ellipse 78% 64% at 50% 45%, var(--bg-core) 0%, var(--bg-mid) 46%, var(--bg-edge) 76%, #000 100%);
+    background: radial-gradient(ellipse 78% 66% at 50% 46%, var(--bg-core) 0%, var(--bg-mid) 46%, var(--bg-edge) 76%, #000 100%);
     isolation: isolate;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
@@ -64,10 +64,10 @@
     inset: -12%;
     pointer-events: none;
     background:
-      radial-gradient(circle at 38% 46%, var(--aura-a) 0%, transparent 46%),
-      radial-gradient(circle at 68% 48%, var(--aura-a) 0%, transparent 44%),
-      radial-gradient(circle at 56% 32%, var(--aura-b) 0%, transparent 38%);
-    opacity: 0.9;
+      radial-gradient(circle at 38% 42%, var(--aura-a) 0%, transparent 46%),
+      radial-gradient(circle at 66% 48%, var(--aura-a) 0%, transparent 44%),
+      radial-gradient(circle at 55% 60%, var(--aura-b) 0%, transparent 40%);
+    opacity: 0.92;
     will-change: transform, opacity;
   }
 
@@ -277,10 +277,10 @@
 </style>
 </head>
 <body>
-<main aria-label="Glowing ASCII constellation of a pair of eyes">
+<main aria-label="Glowing ASCII star constellation portrait">
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <canvas id="gaze" role="img" aria-label="An animated constellation of luminous ASCII stars gathering into an expressive pair of eyes with softly arched brows and a glowing golden bindi, blinking gently in the night sky."></canvas>
+  <canvas id="gaze" role="img" aria-label="An animated constellation of luminous ASCII stars gathering into an expressive portrait of eyes, arched brows, sunlit nose, tiny glowing golden bindi, and nose stud, blinking gently in the night sky."></canvas>
   <canvas id="sparks" aria-hidden="true"></canvas>
 
   <header class="top-bar">
@@ -347,7 +347,8 @@
       auraA: 'rgba(255, 166, 74, 0.15)',
       auraB: 'rgba(255, 214, 128, 0.08)',
       eyeHalo: '#d97626',
-      bindiHalo: '#ffe48f',
+      noseHalo: '#f5b04c',
+      jewelHalo: '#ffe694',
       accent: '#ffb65c',
       accentBright: '#ffe6a8',
       sparkA: '#ffe7a6',
@@ -356,8 +357,12 @@
         '#3a1d0d', '#5c2c12', '#823f19', '#a85420', '#cf6e28',
         '#e88b35', '#f7a948', '#ffc466', '#ffdb8a', '#ffecb8', '#fff8e3'
       ],
-      goldMid: '#ffdb78',
-      goldHigh: '#fff6c7',
+      sunTones: [
+        '#472811', '#70411a', '#9c5d24', '#c77a30', '#e69840',
+        '#fab757', '#ffd175', '#ffe299', '#ffefc0', '#fff7de', '#fffdf5'
+      ],
+      goldMid: '#ffdf80',
+      goldHigh: '#fff7c9',
       ripple: '#fff4cf'
     },
     rose: {
@@ -368,7 +373,8 @@
       auraA: 'rgba(235, 68, 134, 0.15)',
       auraB: 'rgba(255, 206, 132, 0.08)',
       eyeHalo: '#c83872',
-      bindiHalo: '#ffe399',
+      noseHalo: '#f29eb8',
+      jewelHalo: '#ffe499',
       accent: '#ff8eb8',
       accentBright: '#ffcce0',
       sparkA: '#ffe4ad',
@@ -376,6 +382,10 @@
       tones: [
         '#4a182d', '#732242', '#9e2e59', '#c93c71', '#eb4b87',
         '#ff669e', '#ff85b5', '#ffa6ca', '#ffc7de', '#ffe5ef', '#fff8f6'
+      ],
+      sunTones: [
+        '#572038', '#853154', '#b34470', '#db5c8c', '#f57aa6',
+        '#ff99bc', '#ffb5cf', '#ffd0e0', '#ffe4ee', '#fff2f7', '#fffbfa'
       ],
       goldMid: '#ffda85',
       goldHigh: '#fff6c4',
@@ -389,7 +399,8 @@
       auraA: 'rgba(154, 176, 255, 0.14)',
       auraB: 'rgba(255, 224, 156, 0.08)',
       eyeHalo: '#7084d4',
-      bindiHalo: '#ffe8a3',
+      noseHalo: '#b8c8ff',
+      jewelHalo: '#ffe9a6',
       accent: '#c8d4ff',
       accentBright: '#f0f4ff',
       sparkA: '#fff0be',
@@ -397,6 +408,10 @@
       tones: [
         '#252c47', '#38436b', '#4f5d91', '#6879b5', '#8596d4',
         '#a2b2eb', '#bcc9f7', '#d4deff', '#e6ecff', '#f3f6ff', '#ffffff'
+      ],
+      sunTones: [
+        '#323952', '#4c567a', '#6975a3', '#8795c7', '#a6b3e3',
+        '#c2ccf5', '#d9e0ff', '#ebeeff', '#f5f7ff', '#fafbff', '#ffffff'
       ],
       goldMid: '#ffe08f',
       goldHigh: '#fff7cc',
@@ -408,11 +423,11 @@
   let theme = THEMES[currentThemeKey];
 
   const WHISPERS = [
-    'out of every photo on your profile, kept coming back to these',
+    'look closely… recognize who this is?',
+    'even the tiny bindi & nose stud got their own gold stars',
     'drag across the stars · tap anywhere to make them blink',
-    'even the tiny bindi got its own gold shimmer',
     'try the light moods up top, or tap for you <3 to scatter & reform',
-    'hope this beats a regular hinge opener'
+    'definitely beats a regular hinge opener, right?'
   ];
   let whisperIdx = 0;
   let whisperTimer = 0;
@@ -515,7 +530,7 @@
     [3, 5, 7].forEach((idx, i) => playChime(SCALE[idx], i * 0.055, 0.045, 1.4));
   }
 
-  // Bespoke high-contrast ASCII map sculpted from the portrait
+  // Bespoke high-likeness ASCII portrait sculpted from the photo (eyes, brows, bindi, sunlit nose & nose stud)
   const eyeRamp = ' .,:;-~=+*#%@';
   const eyeArt = [
     "",
@@ -523,55 +538,131 @@
     "",
     "",
     "",
-    "                                                                                       ..........",
-    "                      .                                                        .....................",
-    "                   ....................................                      .........................",
-    "             .. ......,............,,.......................              ...............................",
-    "           ......,,,,,,,,,,::::::,,:,:,::::,,,..................... .  ........................;..........",
-    "          ....,,,,,,,.,,,,::,:;:;~---~-~=---;----;::,.........................................::.............",
-    "          ...,,,,,,.,,,,,,::;;:::;;---;;;;-~-~~:;;-:::--:,,,,..............................,:;=@,..............",
-    "           .......................,,,,:;;;;;;;~~~=+*-~-===---;:::-,.......................,::.....................",
-    "             ....................,....,,,::::::;;-~~+++++==+~~;---;-;:,...................,...........................",
-    "             ...............................,,,,:::;;-----~==~------;;;:,,:...,....,.........................,,,,,,,:,.,.",
-    "            ..........................,.,,..,,.,.,,,::;;;;-------;;;-;::::,,,,,,..........................,,:;;;;;;;;;;:,..",
-    "             ...............,,,,,,,,,,,,,.,.....,,,,,::;;;;---;;;;;;;;:;;::,,,,,,,......................,:;;;-~~~~~==~-;,..",
-    "            ........,,,,,,,::;-~~=+=++=~;--:,,,,,,,,,,::;;;;;;;;;;;::::::::::,,,,,....................,,:;;;-----~~-;;:,..",
-    "            ......,,,:::-=#%@@*++~-;;:,;;:~*@%*@%*~-::,,,,:;;;;;;;:;::::::::::,,,,,,.................,:;---------;;;:...",
-    "            ....,..:~~++*+-:,,,,,,,,,,,.,........,:;~=*#*=;;;;:;;;;;;:::::::::::,,,,,...............,:;-----------;:...",
-    "           ...,,:;;;;-~;,::,;=~++=~=~:~*-;-+~;;;-:,...,,;=#+::::::;;;;;;:::::::::,,,,...............,;-~~---;;;--;;-;;:,,.",
-    "            .....;~+~;.,=---;-~=*##~+@*@@@@@#-;~%%%#+:,,,,,=%~;;:::;;;;;;:::::::::,,,..............,;-~--~+**=:.....     .,.",
-    "          ...,:::::;-~~~--===*@%@@@@%@%#***%@;,,,;++=++~;:.,;#*~;::::;;;;;;::::::,,,...............,--~=++=~-~-;--;,...",
-    "          ....,::;--~~=-+#-,,=%#@@@@%@@@@+~*@#:....,-:;=#%=,..-=;:::::;;;;;::::::,,,.......    ....;;~*%@@@@%#@=;~++~;:,,.",
-    "         ....,....,;~-~=~~==~+@*#@@@@%@*~~~~**:.......,:;-++;,,+*-:::::;::::::::,,,,.......    ....;@@@%%**@@#%@~:,;---;:..",
-    "           . ......,:--;---~~~+@@-;@@~;@%;@@@+,.......,:;~~+*=,,-=~;;::::::::,,,,,,........     ..:@@@@#@@@@%%@@-......;,.",
-    "              .....,:;;;::;;:-,:;+%@%==@@#@@+.......:-+=+*+=+%#:.:-;::::,,,,:,,,,,,,.....       ..-@@@%#~++=~==+;......,..",
-    "              ......,:;;;;::,..::,,..,:-:;-,......,,,,,:-=+*#%@=,.,::::,,,,,,,,,,,,,,.....       .=%+%%##*%+@@@-.......  .",
-    "               .......,,:;;-;:,.............,,.....................,,,,,,..,,,,,,,,,,,....        :%#====+++=~:,:,.....",
-    "               ......,,,,,,,;-;;:,,...........:.,::::,...........,...,,......,,,,,,,,,,...        ..,:-:,,,.,,,.,::,,,..",
-    "                 .......,,:::::::;,:;;:,,,,,,.,,.......,,,:,,,....,...........,,,.,,..,...         .,;-;;-~---;;;:;:,..",
-    "                    .......,:;-;:::,,,::::,,:::,,;:::;;;,,.......................,........          ..,;=~;;-;;;::::,,,.",
-    "                       .......,::;;--;;-;;;;;-;;:;;::,...........,.....................,....         ....,;;;;--;;::,.",
-    "                              .....,:,,,::::,,,........................     ................. .      ..,,.. . ..",
-    "                                       .....  ... .....             ...       ...............  .    .",
-    "                                                                                  ............ .",
-    "                                                                                     .........",
     "",
     "",
-    "",
+    "                                                                      .",
+    "                                          .",
+    "                           ..,.           .                             .                               .",
+    "                ..,,,....,,..,,,..                        .           . .. .                          .......",
+    "             ..,,::;:,;;:;;;:::;,:;::;:..,,..                ...     ...  .                         ...........",
+    "            .,,,::::::;:::::,,,::~--=~~=~~~~~;;:.. ..         .............                         ............",
+    "               .......,,,....,:::--~-;-++**=*#++=~--;,. ..        ....  ..                        ...............",
+    "              .                .... ...,::;----++++;;--~:;;..      .......                         ..............",
+    "                 . .  .  .         .      ..,;;;;-=+*#*:;-=-:,,                              ,.     .............",
+    "                                              ...,:;-=+%%#***+=-:;-:                       +;;       .............",
+    "                                                  .,.,;-~==+=*==-~~-~;:.                 ,:@*%           ........",
+    "                     . ................               .::;;--~~-~---~;;:,.,.   .        ..               ........",
+    "                     ., .,:;-=*#%@@%@%%#%#+~;;.        .,:;;;--;-;;;;;:::,,.....                              ..",
+    "                  ....:-~,=#*+~:,. .........,;*#**+-,   .:;;;;;;;;;::::::,,,,,...                       ....",
+    "                   ....:~#=:,,:,,~~==~::.::,...,,..:-~==-,.::::::::::::::,,,,,,.                     ,,:;-;;;-;,,,",
+    "              ...,,:;;;-;;--;~==--=+*#++=;**;+#;:::... :=#*;::::::::::::::::,.....                 ,:;--=+**++=~;,.",
+    "            ..:::;;:::;-~+++##~;~@@@@@@%@@@@@%@~,-%*+~,  .;#=::::::::::::::::,,,...               :;;---~==++~+-;,.",
+    "              ...  ..  .;+=++**=:#@#@@@@@@%*-*@~  .~+++=:  .#+;:::::;;:::::::::,,..   ......    .:-----------;...",
+    "                       .,;=~~~==+@@*%@@@@@=+==#=.....;,~##: .*%-::::;;;;;::::::,,.   .......... ,;~-;;;;;;-;:.",
+    "                       .,;-;;:---;;@@@@=,@@-@#@;....   ,:~#~.,++;,::;;;;;;::::,,..  ...,,,.... ,-~--~~=-;~-;~--,.",
+    "                        ..:~~;:...,,.;#+#@@@@@-...    ,:-=+%+.,%*;::;;;::::::,,,.  ..,,:::,,..,--~++=~;;. ...,,,,.,",
+    "                        ..,,:-==:. ..    ..:,      ..;+*@%**@#.,==;;:::::::,,,,.. ...::--;:,,.:~#@@@@@%%*=+=:.....",
+    "                        ..,:;:,;~;;,.        ..        .:~+%@@~  ;;:::,::::::,,....,::;==~;:,:@@@@@+@@%*@-:~=-:,,",
+    "                           .,;-~-;:-:-;,..  . .,.,,,,.   .....  .,,::,,,,:::::,,,. .::-++~::,@@@@*@@@@@@@;  .;--,..",
+    "                              .:~+=-;::;;-:,:,,, ..    ..,..   ...,,,...,:::::,,,. .,:-+*=;:,@@@@@+*~++++,    ,:.",
+    "                                 ,:-=*===~-----;,=----~;::,.    ,,.... ..,::::::,:. .:;=#+~;.@%%@@@@@@@%: .  ..",
+    "                           ......   .,:,;~~~----;-:,..        ,, ....   ..,::::,,:, .:;~#*=;..;-:.,,,,,.,,.",
+    "                         ........,,.,......                   ..         .,,::::::,..,:;*#*-:.-=~-+~-;;::-:,,",
+    "                       ..........,,,,,,,,.,,:,,....   ....               .,,:::::::...::~##=:: :+#====~~--;,.",
+    "                       .........,,,,,,,,,,,,,,,:,.....     ....  ..      ..,,,:::;:,,...:**=::. ,:~=++++=~-:,.",
+    "                        ........,,,,,,,:,::::::,,,,,,........   .. .,    ...,,::;;;::, :.:-~~,..,,..,.,,...",
+    "                         .......,,,,,,::::::::::::::::,:,....   ..,.... ...,::;-------;...~##=:;;;:::.........",
+    "                         ..........,,,,:::::;;;;;;;;;::::.....   .. . ....,,,,:;--;:;-:...~###:-~-;::,,,,.....",
+    "                          .........,,,,:::::;;;;;-;;-;;;:....   ..........,,,,::;------,,.;###~~~~=~~-;;::...",
+    "                           ..........,,,,,:::;-;;;;::;;:.....  ...,,...,,,,,,:;;;--~-~;...;+##==~~~-:-~-:,...",
+    "                               ........,,.,,,.,:;;;::::,..    .,,,,,,,,,::::::;---~=~~-,..;%##=-----;;;:,,..",
+    "                                ...........,,,::,:::::,      .,,,:::;;;;;;;;::;-~~~=+~-:..,+##+;;:,,:,,....",
+    "                                  ..........,,,,,,,,::      .,:;;----;;;;;;;;;;-~~~=+~-, .:;##*-,,,,,,....",
+    "                                   ..........,,,,,,,.    ...,;--~~~---;;;;;;;;;--~~~~~-:..:;=##~......",
+    "                                      ..........,,,   ..,,,,:;--~~~---;;;;:::;;-~==~~-;:..,:-#*=:;,,...",
+    "                                       ...........   .,:;;;::::;~=~~~-----;;::,;*+*=~;;: .,:=**=~-;,,..",
+    "                                       .........   ..,::;;::,....:::,,;-==*+;;:.:=*-;;:: .,:-**++;~:,...",
+    "                                           ...   .......,:::.    ..... ,:.*@*-;:,,,:::,,  .::~*+~=~;,,.",
+    "                                                        ,-=:,   .....:,=. ,-~-;:,,,,.... ..::-=+~~,-:..",
+    "                                            ..,,::,     ;+=;,    ...,,:=++=,:,,,.....    ..,:;-~~--,:.",
+    "                                         .,,,::,,..     ;++;:.    ...,,:,,. .......,..   ...,:;;::,,..",
+    "                                      ...,,,...         ,-*~,,.      ......  ..,,......   ...,,,,...",
+    "                                     .......            ..:-,....            ..........     ....",
+    "                                                           ...",
     "",
     ""
   ];
-  const eyeCols = 136;
+  const sunMap = [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "00000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000011100000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111100000000000000000111100",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000000000000000011",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111100000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111110000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000000000000",
+    "0000000000000000000000000000000001101000000000000000000000000000000000000000000000000111111110000000000000000",
+    "0000000000000000000000000000000001111111101111100000000000000000000000000000000000000011111111000000000000000",
+    "00000000000000000000000000000000111111111111111110000000000000000000000000000000000000001111110000000000000000",
+    "00000000000000000000000000000000111111111111111111111000000000000000000000000000000000010111110001001000000",
+    "00000000000000000000000000000000111111111111111111111111100000000000000000000000000000000011111111111000011111",
+    "00000000000000000000000000000000000111111111111111111111100000000000000000000000000000000011111111111111111111",
+    "0000000000000000000000000000000000011111111111111111111110000000000000000000000000000000101111111111111111111",
+    "0000000000000000000000000000000000000111111111111111111100000000000000000000000000000000001111111111111111111",
+    "000000000000000000000000000000000000000110111011111111110000000000000000000000000000000000111111111111111111",
+    "00000000000000000000000000000000000000000001111111111110000000000000000000000000000000000011111111111111111",
+    "0000000000000000000000000000000000000000000011111111110000000000000000000000000000000000001111111111111111",
+    "000000000000000000000000000000000000000000000111111100000000000000000000000000000000000000111111000000",
+    "0000000000000000000000000000000000000000000000001110000000000000000000000000000000000000001111111000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111100000",
+    "0000000000000000000000000000000000000000000000000000000000000000000001100001000000000000000111111110000",
+    "000000000000000000000000000000000000000000000000000000000000000000001110000000000000000000011111111100",
+    "000000000000000000000000000000000000000000000000000000000000000000000111110000000000000000001111111110",
+    "0000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000011111111",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111",
+    "00000000000000000000000000000000000000000000000000000000000000",
+    "",
+    ""
+  ];
+  const eyeCols = 132;
   const eyeRows = eyeArt.length;
-  const cellW = 13.0;
-  const cellH = 21.4;
+  const cellW = 12.6;
+  const cellH = 20.6;
   const artW = eyeCols * cellW;
   const artH = eyeRows * cellH;
 
-  // Anatomical eye socket ellipses (measured directly on the 136x42 grid)
+  // Anatomical eye socket ellipses (measured directly on the 132x58 grid)
   const eyeSockets = [
-    { c0: 42.0, rx: 22.5, top: 17.8, topArc: 5.2, bot: 27.6, botArc: 3.0 },
-    { c0: 109.5, rx: 13.5, top: 20.8, topArc: 3.8, bot: 29.0, botArc: 2.6 }
+    { c0: 42.5, rx: 21.5, top: 20.8, topArc: 5.4, bot: 29.8, botArc: 3.2 },
+    { c0: 107.0, rx: 13.0, top: 26.2, topArc: 3.6, bot: 34.0, botArc: 2.6 }
   ];
 
   function socketBounds(s, c) {
@@ -581,8 +672,8 @@
     return { u, top: s.top + s.topArc * u2, bot: s.bot - s.botArc * u2 };
   }
 
-  // Cached glyph sprite atlas (3 rows: main theme tones, gold bindi/catchlights, bright ripple highlights)
-  const atlas = surface(eyeRamp.length * 32, 3 * 32);
+  // Cached glyph sprite atlas (4 rows: main sculpted features, sunlit nose/cheek highlights, gold bindi & nose stud, bright ripple)
+  const atlas = surface(eyeRamp.length * 32, 4 * 32);
   const atlasPen = atlas.getContext('2d');
 
   function rebuildAtlas() {
@@ -593,22 +684,29 @@
     for (let i = 1; i < eyeRamp.length; i++) {
       const ch = eyeRamp[i];
       const toneIdx = min(10, floor((i / (eyeRamp.length - 1)) * 11));
+
       const mainCol = theme.tones[toneIdx];
       atlasPen.fillStyle = mainCol;
       atlasPen.shadowColor = mainCol;
       atlasPen.shadowBlur = i > 8 ? 7 : 3;
       atlasPen.fillText(ch, i * 32 + 16, 16);
 
-      const goldCol = i >= 9 ? theme.goldHigh : theme.goldMid;
+      const sunCol = theme.sunTones[toneIdx];
+      atlasPen.fillStyle = sunCol;
+      atlasPen.shadowColor = sunCol;
+      atlasPen.shadowBlur = i > 7 ? 8 : 4;
+      atlasPen.fillText(ch, i * 32 + 16, 48);
+
+      const goldCol = i >= 8 ? theme.goldHigh : theme.goldMid;
       atlasPen.fillStyle = goldCol;
       atlasPen.shadowColor = goldCol;
-      atlasPen.shadowBlur = 9;
-      atlasPen.fillText(ch, i * 32 + 16, 48);
+      atlasPen.shadowBlur = 10;
+      atlasPen.fillText(ch, i * 32 + 16, 80);
 
       atlasPen.fillStyle = theme.ripple;
       atlasPen.shadowColor = theme.ripple;
       atlasPen.shadowBlur = 10;
-      atlasPen.fillText(ch, i * 32 + 16, 80);
+      atlasPen.fillText(ch, i * 32 + 16, 112);
     }
   }
 
@@ -617,6 +715,7 @@
   seed = 77421;
   for (let r = 0; r < eyeRows; r++) {
     const line = eyeArt[r];
+    const sLine = sunMap[r] || '';
     for (let c = 0; c < line.length; c++) {
       const lvl = eyeRamp.indexOf(line[c]);
       if (lvl <= 0) continue;
@@ -625,8 +724,12 @@
       const x = (u - 0.5) * artW;
       const y = (v - 0.5) * artH;
 
-      const isBindi = r >= 9 && r <= 12 && c >= 92 && c <= 98 && lvl >= 4;
+      const isBindi = r >= 15 && r <= 18 && c >= 89 && c <= 93 && lvl >= 3;
+      const isStud = r >= 48 && r <= 50 && c >= 74 && c <= 76 && lvl >= 4;
+      const isJewel = isBindi || isStud;
+      const isSun = !isJewel && sLine[c] === '1';
       const isHigh = lvl >= 10;
+
       let eyeSlot = -1;
       let browDip = 0;
       for (const s of eyeSockets) {
@@ -634,39 +737,37 @@
         if (b) {
           if (r + 0.5 >= b.top - 0.4 && r + 0.5 <= b.bot + 0.5) {
             eyeSlot = clamp((r + 0.5 - b.top) / max(0.5, b.bot - b.top));
-          } else if (r + 0.5 < b.top && r >= 8) {
-            browDip = max(browDip, (1 - b.u * b.u) * clamp((r - 8) / 8));
+          } else if (r + 0.5 < b.top && r >= 9) {
+            browDip = max(browDip, (1 - b.u * b.u) * clamp((r - 9) / 9));
           }
         }
       }
 
-      const dist = hypot((u - 0.5) * 1.15, (v - 0.5) * 1.45);
+      const dist = hypot((u - 0.5) * 1.15, (v - 0.5) * 1.25);
       const scatterAng = atan2(y, x) + range(-1.35, 1.35);
       const scatterRad = range(0.32, 1.05);
 
       nodes.push({
         x, y, u, v, lvl,
-        row: isBindi ? 1 : 0,
-        isBindi,
-        spark: isBindi || isHigh,
+        row: isJewel ? 2 : (isSun ? 1 : 0),
+        isJewel,
+        spark: isJewel || isHigh,
         eyeSlot,
         browDip,
         dist,
-        // Orbital start offset for the constellation gather animation
         sx: cos(scatterAng) * scatterRad,
         sy: sin(scatterAng) * scatterRad,
         swirl: (random() > 0.5 ? 1 : -1) * range(0.45, 1.35),
-        gatherDelay: isBindi ? 0.22 : (0.14 + dist * 0.42 + range(0, 0.34)),
+        gatherDelay: isJewel ? 0.24 : (0.14 + dist * 0.42 + range(0, 0.34)),
         gatherDur: range(1.55, 2.25),
         phase: range(0, TAU),
         freq: range(1.2, 2.8),
-        // Live interactive spring displacement when dragged/touched
         ox: 0, oy: 0, vx: 0, vy: 0, glowBoost: 0
       });
     }
   }
 
-  // Background starfield & drifting pollen/sparkle particles
+  // Background starfield & drifting sparkles
   const bgStars = [];
   const bursts = [];
   const halos = [];
@@ -729,7 +830,6 @@
     });
   }
 
-  // Smooth anatomical blink curve
   function blinkPulse(t, start, closeDur = 0.12, holdDur = 0.05, openDur = 0.22) {
     const dt = t - start;
     if (dt <= 0) return 0;
@@ -766,8 +866,8 @@
 
     const portrait = height > width;
     view.cx = width / 2;
-    view.cy = height * (portrait ? 0.455 : 0.465);
-    view.scale = min((width * (portrait ? 0.94 : 0.86)) / artW, (height * (portrait ? 0.54 : 0.60)) / artH);
+    view.cy = height * (portrait ? 0.46 : 0.47);
+    view.scale = min((width * (portrait ? 0.95 : 0.80)) / artW, (height * (portrait ? 0.64 : 0.72)) / artH);
     view.span = max(width, height) * 0.62;
     initSky(width, height);
 
@@ -776,15 +876,13 @@
     }
   }
 
-  // Pointer tracking for interactive stardust scatter + gentle 3D parallax
   let pointerActive = false;
   let pointerDown = false;
   let ptrX = -9999, ptrY = -9999;
   let targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
 
-  // Timeline state for gather / scatter-replay
   let phaseStart = performance.now() / 1000;
-  let mode = 'gather'; // 'gather' | 'scatter'
+  let mode = 'gather';
   let scatterStart = 0;
   let paused = false;
   let frame = 0;
@@ -851,14 +949,12 @@
     }
     skyCtx.restore();
 
-    // 2. Portrait timeline (gather -> settled -> optional scatter -> gather)
+    // 2. Portrait timeline
     const elapsed = staticSnapshot ? 10 : max(0, nowSec - phaseStart);
     let scatterProg = 0;
     if (mode === 'scatter' && !staticSnapshot) {
       scatterProg = clamp((nowSec - scatterStart) / 0.85);
-      if (scatterProg >= 1) {
-        startGather(true);
-      }
+      if (scatterProg >= 1) startGather(true);
     }
 
     if (!staticSnapshot && mode === 'gather' && !hasSettled && elapsed > 2.35) {
@@ -868,7 +964,6 @@
       triggerBlink(nowSec + 0.35);
     }
 
-    // Periodic lifelike blinks once settled
     if (!staticSnapshot && mode === 'gather' && hasSettled && nowSec >= nextAutoBlink) {
       triggerBlink(nowSec);
       nextAutoBlink = nowSec + 4.4 + Math.random() * 2.8;
@@ -883,7 +978,6 @@
       }
     }
 
-    // Smooth parallax + subtle floating breath
     curPx += (targetPx - curPx) * min(1, dt * 4.5);
     curPy += (targetPy - curPy) * min(1, dt * 4.5);
     const floatY = staticSnapshot ? 0 : sin(nowSec * 0.85) * 3.5;
@@ -891,55 +985,55 @@
     const cy = view.cy + curPy + floatY;
     const sc = view.scale;
 
-    // Prune finished touch ripples
     for (let i = ripples.length - 1; i >= 0; i--) {
       if (nowSec - ripples[i].born > 1.45) ripples.splice(i, 1);
     }
 
-    // 3. Draw luminous ASCII eyes portrait
+    // 3. Draw luminous ASCII face constellation
     ink.save();
     ink.resetTransform();
     ink.clearRect(0, 0, gazeCanvas.width, gazeCanvas.height);
     ink.scale(dpr, dpr);
 
-    // Soft warm optical halos behind each eye and the glowing tiny bindi
+    // Soft warm optical halos behind eyes, sunlit nose bridge, bindi, and tiny nose stud
     const haloStrength = staticSnapshot ? 1 : clamp((elapsed - 0.8) / 1.5) * (1 - scatterProg);
     if (haloStrength > 0.01) {
-      const rEye = artW * sc * 0.25;
-      glow(ink, cx - artW * sc * 0.19, cy + artH * sc * 0.05, rEye, theme.eyeHalo, 0.15 * haloStrength);
-      glow(ink, cx + artW * sc * 0.29, cy + artH * sc * 0.09, rEye * 0.82, theme.eyeHalo, 0.12 * haloStrength);
-      const bx = cx + ((95.5 / eyeCols - 0.5) * artW) * sc;
-      const by = cy + ((11.0 / eyeRows - 0.5) * artH) * sc;
-      const bindiPulse = 0.85 + 0.15 * sin(nowSec * 2.6);
-      glow(ink, bx, by, rEye * 0.28, theme.bindiHalo, 0.20 * haloStrength * bindiPulse);
+      const rEye = artW * sc * 0.24;
+      glow(ink, cx + ((42.5 / eyeCols - 0.5) * artW) * sc, cy + ((25.0 / eyeRows - 0.5) * artH) * sc, rEye, theme.eyeHalo, 0.14 * haloStrength);
+      glow(ink, cx + ((107.0 / eyeCols - 0.5) * artW) * sc, cy + ((30.0 / eyeRows - 0.5) * artH) * sc, rEye * 0.80, theme.eyeHalo, 0.12 * haloStrength);
+      glow(ink, cx + ((92.0 / eyeCols - 0.5) * artW) * sc, cy + ((43.5 / eyeRows - 0.5) * artH) * sc, rEye * 0.72, theme.noseHalo, 0.10 * haloStrength);
+
+      const jewelPulse = 0.84 + 0.16 * sin(nowSec * 2.7);
+      const bx = cx + ((91.5 / eyeCols - 0.5) * artW) * sc;
+      const by = cy + ((17.0 / eyeRows - 0.5) * artH) * sc;
+      glow(ink, bx, by, rEye * 0.25, theme.jewelHalo, 0.22 * haloStrength * jewelPulse);
+
+      const sx = cx + ((75.5 / eyeCols - 0.5) * artW) * sc;
+      const sy = cy + ((49.0 / eyeRows - 0.5) * artH) * sc;
+      glow(ink, sx, sy, rEye * 0.24, theme.jewelHalo, 0.22 * haloStrength * (0.84 + 0.16 * sin(nowSec * 2.7 + 1.8)));
     }
 
     ink.globalCompositeOperation = 'lighter';
-    const baseSize = 24.5 * sc;
+    const baseSize = 23.8 * sc;
     const touchRadius = max(62, min(w, h) * 0.14);
 
     for (const p of nodes) {
-      // Compute gather / scatter flight factor (0 = in place, 1 = scattered out in space)
       let flight = 0;
       if (!staticSnapshot) {
         if (mode === 'scatter') {
-          const e = scatterProg * scatterProg;
-          flight = e;
+          flight = scatterProg * scatterProg;
         } else {
           const prog = clamp((elapsed - p.gatherDelay) / p.gatherDur);
-          const easeIn = 1 - pow(1 - prog, 3.2);
-          flight = 1 - easeIn;
+          flight = 1 - (1 - pow(1 - prog, 3.2));
         }
       }
 
-      // Eyelid occlusion during anatomical blink
       let lidVis = 1;
       if (p.eyeSlot >= 0 && blinkAmt > 0 && flight < 0.15) {
         lidVis = clamp((p.eyeSlot - (blinkAmt * 1.12 - 0.08)) / 0.22);
         if (lidVis <= 0.01) continue;
       }
 
-      // Curved orbital swirl path when gathering or scattering
       const angleShift = flight * p.swirl;
       const ca = cos(angleShift), sa = sin(angleShift);
       const rx = p.sx * ca - p.sy * sa;
@@ -949,7 +1043,6 @@
       let px = cx + p.x * sc + rx * view.span * flight;
       let py = cy + p.y * sc + dip + ry * view.span * flight;
 
-      // Interactive spring scatter under finger/cursor
       if (!staticSnapshot && flight < 0.08) {
         if (pointerActive) {
           const dx = px + p.ox - ptrX;
@@ -958,13 +1051,11 @@
           if (d < touchRadius && d > 0.001) {
             const force = (1 - d / touchRadius);
             const push = (pointerDown ? 320 : 125) * force * force * dt;
-            // Radial push + subtle tangential swirl
             p.vx += ((dx / d) * push - (dy / d) * push * 0.42);
             p.vy += ((dy / d) * push + (dx / d) * push * 0.42);
             p.glowBoost = max(p.glowBoost, force * (pointerDown ? 1.0 : 0.55));
           }
         }
-        // Spring back smoothly to true portrait position
         const kSpring = 18.0;
         const damp = Math.pow(0.03, dt);
         p.vx = (p.vx - p.ox * kSpring * dt) * damp;
@@ -977,7 +1068,6 @@
       px += p.ox;
       py += p.oy;
 
-      // Touch ripple luminance wave
       let ripBoost = 0;
       for (const rip of ripples) {
         const rdt = nowSec - rip.born;
@@ -992,13 +1082,13 @@
       const glint = staticSnapshot ? 1 : (p.spark ? (0.86 + 0.22 * sin(nowSec * 3.6 + p.phase)) : (0.94 + 0.06 * sin(nowSec * p.freq + p.phase)));
       const flightAlpha = flight > 0.001 ? clamp(0.32 + 0.68 * (1 - flight)) : 1;
       const size = baseSize * (1 + 0.35 * flight + 0.16 * max(p.glowBoost, ripBoost));
-      const atlasRow = (p.isBindi ? 1 : (max(p.glowBoost, ripBoost) > 0.42 ? 2 : 0));
+      const atlasRow = p.isJewel ? 2 : (max(p.glowBoost, ripBoost) > 0.42 ? 3 : p.row);
 
       ink.globalAlpha = clamp((0.76 + 0.24 * (p.lvl / 12)) * flightAlpha * glint * lidVis + max(p.glowBoost, ripBoost) * 0.35);
       ink.drawImage(atlas, p.lvl * 32, atlasRow * 32, 32, 32, px - size / 2, py - size / 2, size, size);
     }
 
-    // Sweeping luminous lash line & soft closed-lid sheen during blink
+    // Sweeping luminous lash line during anatomical blink
     if (blinkAmt > 0.03 && !staticSnapshot && mode === 'gather') {
       const lidAlpha = clamp(blinkAmt * 1.35);
       for (const s of eyeSockets) {
@@ -1028,7 +1118,7 @@
     }
     ink.restore();
 
-    // 4. Interactive touch halos & stardust bursts
+    // 4. Touch halos & stardust bursts
     sparksCtx.save();
     sparksCtx.resetTransform();
     sparksCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
@@ -1104,7 +1194,6 @@
     }
   }
 
-  // Pointer interactions: tap to blink + ripple + advance whisper; drag to swirl the stars
   let downX = 0, downY = 0, lastTrail = 0;
   scene.addEventListener('pointerdown', e => {
     if (e.target.closest('button')) return;
@@ -1125,7 +1214,6 @@
     const rect = scene.getBoundingClientRect();
     const ux = e.clientX - rect.left;
     const uy = e.clientY - rect.top;
-    // Treat short tap as an intentional blink + shimmer + whisper cycle
     if (hypot(ux - downX, uy - downY) < 16 && !paused) {
       const nowSec = performance.now() / 1000;
       triggerBlink(nowSec);
@@ -1180,7 +1268,6 @@
     targetPy = 0;
   });
 
-  // Controls
   swatches.forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.theme;
