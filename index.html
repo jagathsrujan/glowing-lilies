@@ -3,30 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070402">
+<meta name="theme-color" content="#050207">
 <title>for you</title>
-<meta name="description" content="Wait for the stars to gather — recognize who this constellation looks like?">
+<meta name="description" content="Glowing pink ASCII lilies that never wilt — with a quick question at the end.">
 <meta property="og:title" content="for you">
-<meta property="og:description" content="Wait for the stars to gather.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070402'/%3E%3Cpath d='M8 32 Q32 14 56 32 Q32 50 8 32 Z' fill='none' stroke='%23ffd27d' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='32' r='7.5' fill='%23ffaa44'/%3E%3Ccircle cx='29.5' cy='29.5' r='2.3' fill='%23fff8e0'/%3E%3Ccircle cx='32' cy='13' r='2.4' fill='%23ffe69e'/%3E%3C/svg%3E">
+<meta property="og:description" content="Three glowing lilies that never wilt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070208'/%3E%3Cpath d='M32 8 C37 22 42 27 56 32 C42 37 37 42 32 56 C27 42 22 37 8 32 C22 27 27 22 32 8Z' fill='%23ff6ea7'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffe39c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
-    --bg-core: #170d06;
-    --bg-mid: #090503;
-    --bg-edge: #030201;
-    --ink-gold: #ffe5ad;
-    --ink-gold-soft: rgba(255, 229, 173, 0.74);
-    --ink-gold-dim: rgba(255, 229, 173, 0.54);
-    --ink-accent: #ffb65c;
-    --ink-accent-bright: #ffe6a8;
-    --aura-a: rgba(255, 166, 74, 0.15);
-    --aura-b: rgba(255, 214, 128, 0.08);
-    --pill-bg: rgba(16, 10, 5, 0.56);
-    --pill-border: rgba(255, 224, 162, 0.16);
+    --bg-core: #170611;
+    --bg-mid: #080208;
+    --bg-edge: #020103;
+    --ink-gold: #ffe3ae;
+    --ink-gold-soft: rgba(255, 227, 174, 0.76);
+    --ink-gold-dim: rgba(255, 227, 174, 0.50);
+    --ink-rose: #ff94b8;
+    --ink-rose-bright: #ffc7db;
+    --aura-a: rgba(235, 58, 126, 0.16);
+    --aura-b: rgba(255, 198, 120, 0.08);
+    --pill-bg: rgba(14, 5, 12, 0.62);
+    --pill-border: rgba(255, 227, 174, 0.17);
+    --card-bg: rgba(14, 5, 12, 0.74);
+    --card-border: rgba(255, 190, 214, 0.22);
     --mono: 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   }
@@ -36,7 +38,7 @@
   html, body {
     margin: 0;
     height: 100%;
-    background: #030201;
+    background: #020103;
     overflow: hidden;
     overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
@@ -48,42 +50,61 @@
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(ellipse 78% 66% at 50% 46%, var(--bg-core) 0%, var(--bg-mid) 46%, var(--bg-edge) 76%, #000 100%);
+    background: radial-gradient(ellipse 76% 64% at 50% 40%, var(--bg-core) 0%, var(--bg-mid) 44%, var(--bg-edge) 74%, #000 100%);
     isolation: isolate;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
-    cursor: grab;
+    touch-action: manipulation;
     transition: background 0.9s ease;
   }
-  main.dragging { cursor: grabbing; }
 
   .aurora {
     position: absolute;
     inset: -12%;
     pointer-events: none;
     background:
-      radial-gradient(circle at 38% 42%, var(--aura-a) 0%, transparent 46%),
-      radial-gradient(circle at 66% 48%, var(--aura-a) 0%, transparent 44%),
-      radial-gradient(circle at 55% 60%, var(--aura-b) 0%, transparent 40%);
-    opacity: 0.92;
+      radial-gradient(circle at 48% 34%, var(--aura-a) 0%, transparent 48%),
+      radial-gradient(circle at 60% 54%, var(--aura-b) 0%, transparent 44%),
+      radial-gradient(circle at 36% 56%, var(--aura-a) 0%, transparent 42%);
+    opacity: 0.9;
     will-change: transform, opacity;
   }
 
-  canvas {
-    display: block;
+  .stage-layer {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  canvas, .light {
+    display: block;
+    position: absolute;
     pointer-events: none;
   }
 
-  #sky { z-index: 1; }
-  #gaze { z-index: 2; }
-  #sparks { z-index: 3; }
+  #garden, #sparks {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 
+  #sparks { z-index: 4; }
+  .flower { transform-origin: 50% 50%; z-index: 2; }
+  #garden { z-index: 1; }
+
+  .light {
+    z-index: 3;
+    font-family: var(--mono);
+    color: var(--ink);
+    text-shadow: 0 0 .45em currentColor, 0 0 1.1em currentColor;
+    line-height: 1;
+    opacity: var(--strength);
+    user-select: none;
+  }
+
+  /* Minimal floating top controls */
   .top-bar {
     position: absolute;
     top: max(14px, env(safe-area-inset-top));
@@ -94,7 +115,7 @@
     justify-content: space-between;
     gap: 10px;
     pointer-events: none;
-    z-index: 10;
+    z-index: 12;
   }
 
   .palette-pill {
@@ -139,7 +160,7 @@
   .swatch[aria-pressed="true"]::before {
     opacity: 1;
     transform: scale(1.24);
-    box-shadow: 0 0 0 2px rgba(255, 248, 230, 0.72), 0 0 14px var(--dot-glow);
+    box-shadow: 0 0 0 2px rgba(255, 245, 232, 0.68), 0 0 14px var(--dot-glow);
   }
 
   .swatch:hover::before { opacity: 0.92; transform: scale(1.14); }
@@ -175,13 +196,13 @@
 
   .ctrl-btn:hover {
     color: var(--ink-gold);
-    border-color: rgba(255, 224, 162, 0.36);
+    border-color: rgba(255, 227, 174, 0.34);
   }
 
   .ctrl-btn[aria-pressed="true"] {
     color: var(--ink-gold);
-    border-color: rgba(255, 188, 92, 0.52);
-    box-shadow: 0 0 16px rgba(255, 170, 74, 0.22);
+    border-color: rgba(255, 148, 184, 0.48);
+    box-shadow: 0 0 16px rgba(255, 110, 167, 0.18);
   }
 
   .ctrl-btn:focus-visible {
@@ -199,56 +220,45 @@
     stroke-linejoin: round;
   }
 
-  .footer-note {
+  /* Bottom interactive reveal footer */
+  .footer-area {
     position: absolute;
     left: 50%;
-    bottom: max(18px, env(safe-area-inset-bottom));
+    bottom: max(16px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    z-index: 9;
+    z-index: 11;
+    width: min(92vw, 430px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    width: min(92vw, 480px);
     text-align: center;
     pointer-events: none;
   }
 
-  #note {
-    pointer-events: auto;
-    color: var(--ink-gold);
-    font: 400 clamp(15px, 2.15vmin, 22px)/1.5 var(--mono);
-    letter-spacing: .16em;
-    text-shadow: 0 0 14px rgba(255, 178, 86, 0.56);
-    white-space: pre;
-    border: 0;
-    padding: 6px 16px;
-    background: none;
-    min-height: 44px;
-    cursor: pointer;
-    appearance: none;
-    transition: text-shadow 0.25s ease, transform 0.22s ease, opacity 0.65s ease;
+  .prompt-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.45s ease, transform 0.45s ease;
   }
 
-  #note:focus-visible { outline: 1px dashed var(--ink-gold); outline-offset: 3px; }
-  #note:disabled { opacity: 1; cursor: default; }
-  #note:enabled:hover { text-shadow: 0 0 18px rgba(255, 200, 108, 0.92); transform: translateY(-1px); }
-  #note:enabled:active { transform: scale(0.97); }
-  #note span {
-    color: var(--ink-accent);
-    text-shadow: 0 0 12px rgba(255, 152, 68, 0.65);
-    transition: color 0.25s ease;
+  .prompt-bar.hidden {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    position: absolute;
+    visibility: hidden;
   }
-  #note:enabled:hover span { color: var(--ink-accent-bright); }
 
   #whisper {
     margin: 0;
-    min-height: 1.5em;
-    font: italic 400 clamp(14px, 1.95vmin, 17px)/1.45 var(--serif);
+    min-height: 1.35em;
+    font: italic 400 clamp(13.5px, 1.85vmin, 16px)/1.4 var(--serif);
     letter-spacing: 0.035em;
     color: var(--ink-gold-dim);
-    text-shadow: 0 0 14px rgba(255, 198, 120, 0.24);
-    transition: opacity 0.45s ease, transform 0.45s ease;
+    text-shadow: 0 0 12px rgba(255, 198, 130, 0.22);
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
 
   #whisper.fading {
@@ -256,6 +266,185 @@
     transform: translateY(3px);
   }
 
+  .reveal-trigger {
+    pointer-events: auto;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 194, 218, 0.28);
+    background: var(--pill-bg);
+    color: var(--ink-gold);
+    font: 400 clamp(12.5px, 1.7vmin, 14px)/1 var(--mono);
+    letter-spacing: 0.14em;
+    text-shadow: 0 0 12px rgba(255, 172, 84, 0.45);
+    box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 110, 167, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, opacity 0.5s ease;
+  }
+
+  .reveal-trigger .spark {
+    color: var(--ink-rose);
+    text-shadow: 0 0 10px rgba(255, 71, 127, 0.72);
+  }
+
+  .reveal-trigger:hover {
+    border-color: rgba(255, 194, 218, 0.56);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 110, 167, 0.24);
+    transform: translateY(-1px);
+  }
+
+  .reveal-trigger:active { transform: scale(0.97); }
+  .reveal-trigger:focus-visible { outline: 1px dashed var(--ink-gold); outline-offset: 3px; }
+
+  /* Subtle frosted glass Hinge match note card */
+  .match-card {
+    pointer-events: auto;
+    width: 100%;
+    padding: 18px 20px 16px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.62), 0 0 28px rgba(255, 110, 167, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    visibility: hidden;
+    position: absolute;
+    bottom: 0;
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+  }
+
+  .match-card.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    visibility: visible;
+    position: relative;
+  }
+
+  .card-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-gold-dim);
+    font: 400 16px/1 var(--mono);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .card-close:hover { color: var(--ink-gold); background: rgba(255, 227, 174, 0.08); }
+  .card-close:focus-visible { outline: 1px dashed var(--ink-gold); outline-offset: 2px; }
+
+  .ask-setup {
+    margin: 0;
+    padding: 0 18px;
+    font: italic 400 clamp(14px, 2vmin, 16.5px)/1.4 var(--serif);
+    color: var(--ink-gold-soft);
+    letter-spacing: 0.02em;
+  }
+
+  .ask-heading {
+    margin: 0;
+    font: 500 clamp(21px, 3.2vmin, 27px)/1.2 var(--serif);
+    font-style: italic;
+    color: #fff6ea;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 16px rgba(255, 148, 184, 0.35);
+  }
+
+  .ask-heading span {
+    color: var(--ink-rose-bright);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .choice-btn {
+    appearance: none;
+    border-radius: 999px;
+    min-height: 42px;
+    padding: 0 18px;
+    font: 400 12px/1 var(--mono);
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .choice-yes {
+    border: 1px solid rgba(255, 172, 206, 0.58);
+    background: linear-gradient(135deg, rgba(255, 110, 167, 0.28), rgba(255, 198, 120, 0.22));
+    color: #fff5e8;
+    box-shadow: 0 0 18px rgba(255, 110, 167, 0.22);
+  }
+  .choice-yes:hover {
+    border-color: rgba(255, 204, 224, 0.85);
+    box-shadow: 0 0 24px rgba(255, 110, 167, 0.38);
+    transform: translateY(-1px);
+  }
+
+  .choice-tease {
+    border: 1px solid rgba(255, 227, 174, 0.20);
+    background: rgba(255, 227, 174, 0.05);
+    color: var(--ink-gold-soft);
+  }
+  .choice-tease:hover {
+    border-color: rgba(255, 227, 174, 0.40);
+    color: var(--ink-gold);
+  }
+
+  .choice-btn:active { transform: scale(0.97); }
+  .choice-btn:focus-visible { outline: 1px dashed var(--ink-gold); outline-offset: 3px; }
+
+  .card-sub {
+    margin: 0;
+    min-height: 1.3em;
+    font: italic 400 14.5px/1.4 var(--serif);
+    color: var(--ink-gold-dim);
+    transition: opacity 0.3s ease;
+  }
+
+  .replay-link {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-gold-soft);
+    font: 400 11px/1 var(--mono);
+    letter-spacing: 0.14em;
+    padding: 6px 10px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(255, 227, 174, 0.32);
+    transition: color 0.2s ease;
+  }
+  .replay-link:hover { color: var(--ink-gold); }
+  .replay-link:focus-visible { outline: 1px dashed var(--ink-gold); outline-offset: 2px; }
+
+  main.paused .flower,
+  main.paused .light,
   main.paused .aurora {
     animation-play-state: paused;
   }
@@ -264,30 +453,51 @@
     .aurora {
       animation: breathe 9s ease-in-out infinite alternate;
     }
+    .flower {
+      animation: sway var(--period) ease-in-out var(--phase) infinite alternate;
+    }
+    .light {
+      animation: glimmer var(--period) ease-in-out var(--phase) infinite alternate;
+    }
     @keyframes breathe {
       from { transform: scale(0.97) translate3d(0, 4px, 0); opacity: 0.72; }
       to { transform: scale(1.04) translate3d(0, -4px, 0); opacity: 1; }
+    }
+    @keyframes sway {
+      from { transform: rotate(-.85deg) scale(.994); }
+      to { transform: rotate(.92deg) scale(1.01); }
+    }
+    @keyframes glimmer {
+      from { transform: translateY(2px) scale(.74); opacity: calc(.14 * var(--strength)); }
+      to { transform: translateY(-4px) scale(1.1); opacity: var(--strength); }
     }
   }
 
   @media (max-width: 480px) {
     .ctrl-label { display: none; }
     .ctrl-btn { padding: 0; width: 40px; }
+    .match-card { padding: 16px 16px 14px; }
   }
 </style>
 </head>
 <body>
-<main aria-label="Glowing ASCII star constellation portrait">
+<main aria-label="Glowing ASCII lilies for you">
   <div class="aurora" aria-hidden="true"></div>
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <canvas id="gaze" role="img" aria-label="An animated constellation of luminous ASCII stars gathering into an expressive portrait of eyes, arched brows, sunlit nose, tiny glowing golden bindi, and nose stud, blinking gently in the night sky."></canvas>
+
+  <div class="stage-layer" id="stage-layer">
+    <canvas id="garden" role="img" aria-label="Three luminous pink ASCII lilies with rippling translucent petals, slender gold stems, delicate arching leaves, and drifting points of light against a dark starry sky."></canvas>
+    <canvas class="flower" aria-hidden="true"></canvas>
+    <canvas class="flower" aria-hidden="true"></canvas>
+    <canvas class="flower" aria-hidden="true"></canvas>
+  </div>
+
   <canvas id="sparks" aria-hidden="true"></canvas>
 
   <header class="top-bar">
-    <div class="palette-pill" role="group" aria-label="Light mood">
-      <button type="button" class="swatch" data-theme="golden" aria-label="Golden hour light" aria-pressed="true" style="--dot:#ffb85c;--dot-glow:rgba(255,184,92,0.92)"></button>
-      <button type="button" class="swatch" data-theme="rose" aria-label="Rose velvet light" aria-pressed="false" style="--dot:#ff86b0;--dot-glow:rgba(255,134,176,0.9)"></button>
-      <button type="button" class="swatch" data-theme="starlight" aria-label="Starlight silver light" aria-pressed="false" style="--dot:#dce2ff;--dot-glow:rgba(216,224,255,0.88)"></button>
+    <div class="palette-pill" role="group" aria-label="Lily shade">
+      <button type="button" class="swatch" data-theme="stargazer" aria-label="Stargazer pink lilies" aria-pressed="true" style="--dot:#ff6ea7;--dot-glow:rgba(255,110,167,0.85)"></button>
+      <button type="button" class="swatch" data-theme="moonlight" aria-label="Moonlight white lilies" aria-pressed="false" style="--dot:#ece8ff;--dot-glow:rgba(220,214,255,0.85)"></button>
+      <button type="button" class="swatch" data-theme="golden" aria-label="Golden blush lilies" aria-pressed="false" style="--dot:#ff9b70;--dot-glow:rgba(255,155,112,0.85)"></button>
     </div>
     <div class="controls-right">
       <button type="button" id="sound-btn" class="ctrl-btn" aria-pressed="false" aria-label="Toggle gentle chimes">
@@ -308,23 +518,49 @@
     </div>
   </header>
 
-  <footer class="footer-note">
-    <button type="button" id="note" aria-label="For you, replay the constellation">for you <span>&lt;3</span></button>
-    <p id="whisper" aria-live="polite">wait for the stars to gather&hellip;</p>
-  </footer>
+  <section class="footer-area" aria-live="polite">
+    <div class="prompt-bar" id="prompt-bar">
+      <p id="whisper">lilies that never wilt &middot; tap a bloom</p>
+      <button type="button" class="reveal-trigger" id="reveal-btn" aria-expanded="false" aria-controls="match-card">
+        <span class="spark" aria-hidden="true">&#10022;</span>
+        <span>match with me?</span>
+      </button>
+    </div>
+
+    <div class="match-card" id="match-card" aria-hidden="true">
+      <button type="button" class="card-close" id="card-close" aria-label="Hide note">&times;</button>
+      <p class="ask-setup" id="ask-setup">couldn't hand you real lilies on hinge, so i coded three that never wilt.</p>
+      <h1 class="ask-heading" id="ask-heading">so&hellip; <span>match with me?</span></h1>
+      <div class="choices" id="choices">
+        <button type="button" class="choice-btn choice-yes" id="btn-yes">yes, obviously</button>
+        <button type="button" class="choice-btn choice-tease" id="btn-tease">hmm, convince me</button>
+      </div>
+      <p class="card-sub" id="card-sub"></p>
+      <button type="button" class="replay-link" id="replay-btn">regrow bouquet &middot; replay</button>
+    </div>
+  </section>
 </main>
 <script>
 (() => {
   'use strict';
   const scene = document.querySelector('main');
-  const skyCanvas = document.querySelector('#sky');
-  const skyCtx = skyCanvas.getContext('2d');
-  const gazeCanvas = document.querySelector('#gaze');
-  const ink = gazeCanvas.getContext('2d');
+  const stageLayer = document.querySelector('#stage-layer');
+  const garden = document.querySelector('#garden');
   const sparksCanvas = document.querySelector('#sparks');
   const sparksCtx = sparksCanvas.getContext('2d');
-  const note = document.querySelector('#note');
+  const flowers = [...document.querySelectorAll('.flower')];
+  const promptBar = document.querySelector('#prompt-bar');
   const whisperEl = document.querySelector('#whisper');
+  const revealBtn = document.querySelector('#reveal-btn');
+  const matchCard = document.querySelector('#match-card');
+  const cardClose = document.querySelector('#card-close');
+  const askSetup = document.querySelector('#ask-setup');
+  const askHeading = document.querySelector('#ask-heading');
+  const choicesEl = document.querySelector('#choices');
+  const btnYes = document.querySelector('#btn-yes');
+  const btnTease = document.querySelector('#btn-tease');
+  const cardSub = document.querySelector('#card-sub');
+  const replayBtn = document.querySelector('#replay-btn');
   const soundBtn = document.querySelector('#sound-btn');
   const pauseBtn = document.querySelector('#pause-btn');
   const pauseIcon = document.querySelector('#pause-icon');
@@ -336,103 +572,84 @@
   const TAU = PI * 2;
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = t => min(1, max(0, t));
+
   const mono = "'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
+  // Pure botanical ASCII glyph ramps (no names)
+  const PETAL_GLYPHS = ['.', "',.", ':-~', '~:+', '=*+rx', 'vxoc+', 'oaeus', 'XO%k', '80&#', '#B@', '@M#'];
+  const SPARK_GLYPHS = ['+', '*', '·', '✦', '.'];
+
   const THEMES = {
-    golden: {
-      bgCore: '#170d06',
-      bgMid: '#090503',
-      bgEdge: '#030201',
-      themeColor: '#070402',
-      auraA: 'rgba(255, 166, 74, 0.15)',
-      auraB: 'rgba(255, 214, 128, 0.08)',
-      eyeHalo: '#d97626',
-      noseHalo: '#f5b04c',
-      jewelHalo: '#ffe694',
-      accent: '#ffb65c',
-      accentBright: '#ffe6a8',
-      sparkA: '#ffe7a6',
-      sparkB: '#ffa654',
-      tones: [
-        '#3a1d0d', '#5c2c12', '#823f19', '#a85420', '#cf6e28',
-        '#e88b35', '#f7a948', '#ffc466', '#ffdb8a', '#ffecb8', '#fff8e3'
-      ],
-      sunTones: [
-        '#472811', '#70411a', '#9c5d24', '#c77a30', '#e69840',
-        '#fab757', '#ffd175', '#ffe299', '#ffefc0', '#fff7de', '#fffdf5'
-      ],
-      goldMid: '#ffdf80',
-      goldHigh: '#fff7c9',
-      ripple: '#fff4cf'
-    },
-    rose: {
+    stargazer: {
       bgCore: '#170611',
       bgMid: '#080208',
       bgEdge: '#020103',
-      themeColor: '#060208',
-      auraA: 'rgba(235, 68, 134, 0.15)',
-      auraB: 'rgba(255, 206, 132, 0.08)',
-      eyeHalo: '#c83872',
-      noseHalo: '#f29eb8',
-      jewelHalo: '#ffe499',
-      accent: '#ff8eb8',
-      accentBright: '#ffcce0',
-      sparkA: '#ffe4ad',
-      sparkB: '#ff96bd',
-      tones: [
-        '#4a182d', '#732242', '#9e2e59', '#c93c71', '#eb4b87',
-        '#ff669e', '#ff85b5', '#ffa6ca', '#ffc7de', '#ffe5ef', '#fff8f6'
-      ],
-      sunTones: [
-        '#572038', '#853154', '#b34470', '#db5c8c', '#f57aa6',
-        '#ff99bc', '#ffb5cf', '#ffd0e0', '#ffe4ee', '#fff2f7', '#fffbfa'
-      ],
-      goldMid: '#ffda85',
-      goldHigh: '#fff6c4',
-      ripple: '#ffeaf2'
+      themeColor: '#050207',
+      auraA: 'rgba(235, 58, 126, 0.16)',
+      auraB: 'rgba(255, 198, 120, 0.08)',
+      rose: '#ff94b8',
+      roseBright: '#ffc7db',
+      stem: '#ffda8e',
+      leaf: ['#355d52', '#4f8572', '#75ad96', '#b8ccb0'],
+      stamenBright: '#fff4ab',
+      stamenMid: '#ffbf51',
+      glintA: '#ffd0a8',
+      glintB: '#6a2346',
+      sparkA: '#ffe1ac',
+      sparkB: '#ff97bc',
+      tones: ['#67213c', '#a62e5a', '#e63772', '#fd4382', '#ff528f', '#ff6ea7', '#ff8abb', '#ffaacc', '#ffcbdf', '#ffebec', '#fff9ee']
     },
-    starlight: {
-      bgCore: '#0c1020',
-      bgMid: '#050711',
-      bgEdge: '#020308',
-      themeColor: '#04060d',
-      auraA: 'rgba(154, 176, 255, 0.14)',
-      auraB: 'rgba(255, 224, 156, 0.08)',
-      eyeHalo: '#7084d4',
-      noseHalo: '#b8c8ff',
-      jewelHalo: '#ffe9a6',
-      accent: '#c8d4ff',
-      accentBright: '#f0f4ff',
-      sparkA: '#fff0be',
-      sparkB: '#c2d0ff',
-      tones: [
-        '#252c47', '#38436b', '#4f5d91', '#6879b5', '#8596d4',
-        '#a2b2eb', '#bcc9f7', '#d4deff', '#e6ecff', '#f3f6ff', '#ffffff'
-      ],
-      sunTones: [
-        '#323952', '#4c567a', '#6975a3', '#8795c7', '#a6b3e3',
-        '#c2ccf5', '#d9e0ff', '#ebeeff', '#f5f7ff', '#fafbff', '#ffffff'
-      ],
-      goldMid: '#ffe08f',
-      goldHigh: '#fff7cc',
-      ripple: '#ffffff'
+    moonlight: {
+      bgCore: '#100d1d',
+      bgMid: '#06050e',
+      bgEdge: '#020205',
+      themeColor: '#04040a',
+      auraA: 'rgba(176, 168, 255, 0.14)',
+      auraB: 'rgba(255, 224, 168, 0.08)',
+      rose: '#d6ceff',
+      roseBright: '#f1eeff',
+      stem: '#f2ddb0',
+      leaf: ['#365359', '#507880', '#7ca6ad', '#bdd4d6'],
+      stamenBright: '#fff6be',
+      stamenMid: '#ffd06b',
+      glintA: '#fff4d6',
+      glintB: '#4c4673',
+      sparkA: '#fff0c4',
+      sparkB: '#cfc8ff',
+      tones: ['#3a3654', '#585378', '#79749c', '#9894ba', '#b3afd1', '#cbc8e3', '#dddbf0', '#ebeaf7', '#f4f3fc', '#faf9ff', '#ffffff']
+    },
+    golden: {
+      bgCore: '#1a0a08',
+      bgMid: '#0a0404',
+      bgEdge: '#030101',
+      themeColor: '#070302',
+      auraA: 'rgba(255, 120, 82, 0.15)',
+      auraB: 'rgba(255, 210, 128, 0.09)',
+      rose: '#ffa885',
+      roseBright: '#ffd2bd',
+      stem: '#ffe099',
+      leaf: ['#4e5e44', '#6d825d', '#94ab7f', '#cfd1a7'],
+      stamenBright: '#fff7bd',
+      stamenMid: '#ffc14d',
+      glintA: '#fff1b8',
+      glintB: '#702e20',
+      sparkA: '#ffe7a8',
+      sparkB: '#ff9d78',
+      tones: ['#69261e', '#a33b2d', '#d9533b', '#f26a4b', '#ff805e', '#ff9975', '#ffb191', '#ffc7ae', '#ffdcca', '#ffefe6', '#fffaf2']
     }
   };
 
-  let currentThemeKey = 'golden';
+  let currentThemeKey = 'stargazer';
   let theme = THEMES[currentThemeKey];
 
   const WHISPERS = [
-    'look closely… recognize who this is?',
-    'even the tiny bindi & nose stud got their own gold stars',
-    'drag across the stars · tap anywhere to make them blink',
-    'try the light moods up top, or tap for you <3 to scatter & reform',
-    'definitely beats a regular hinge opener, right?'
+    'lilies that never wilt · tap a bloom',
+    'drag across the bouquet to scatter stardust',
+    'try the lily shades up top if you have a favorite',
+    'tap "match with me?" whenever you’re ready'
   ];
   let whisperIdx = 0;
   let whisperTimer = 0;
-  let hasSettled = false;
-
   function showWhisper(text) {
     clearTimeout(whisperTimer);
     whisperEl.classList.add('fading');
@@ -448,13 +665,13 @@
     return seed / 4294967296;
   }
   const range = (a, b) => lerp(a, b, random());
+  const pick = s => s[floor(random() * s.length)];
 
   function surface(w, h = w) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     return c;
   }
-
   function glow(ctx, x, y, r, color, power = 1) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, color);
@@ -464,6 +681,14 @@
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     ctx.restore();
+  }
+  function dot(ctx, x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function line(ctx, path, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.lineCap = 'round'; ctx.stroke(path);
   }
 
   // Procedural warm music-box / harp synthesizer (opt-in only)
@@ -483,15 +708,15 @@
     return audioCtx;
   }
 
-  function playChime(freq, delay = 0, gainPeak = 0.058, duration = 1.65) {
+  function playChime(freq, delay = 0, gainPeak = 0.062, duration = 1.65) {
     if (!soundEnabled) return;
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime + delay;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2100, now);
-    filter.frequency.exponentialRampToValueAtTime(600, now + duration);
+    filter.frequency.setValueAtTime(2200, now);
+    filter.frequency.exponentialRampToValueAtTime(620, now + duration);
 
     const amp = ctx.createGain();
     amp.gain.setValueAtTime(0.0001, now);
@@ -506,7 +731,7 @@
     osc2.type = 'triangle';
     osc2.frequency.setValueAtTime(freq * 2, now);
     const overtone = ctx.createGain();
-    overtone.gain.setValueAtTime(0.16, now);
+    overtone.gain.setValueAtTime(0.18, now);
 
     osc1.connect(filter);
     osc2.connect(overtone);
@@ -520,282 +745,607 @@
     osc2.stop(now + duration + 0.05);
   }
 
-  function playGatherChord() {
+  function playBloomChord() {
     if (!soundEnabled) return;
-    [0, 2, 3, 5, 7].forEach((idx, i) => playChime(SCALE[idx], i * 0.12, 0.048, 2.1));
+    [0, 2, 3, 5, 7].forEach((idx, i) => playChime(SCALE[idx], i * 0.10, 0.05, 2.0));
   }
 
-  function playBlinkChord() {
+  function playCelebrationChord() {
     if (!soundEnabled) return;
-    [3, 5, 7].forEach((idx, i) => playChime(SCALE[idx], i * 0.055, 0.045, 1.4));
+    [0, 2, 3, 5, 6, 7, 8].forEach((idx, i) => playChime(SCALE[idx], i * 0.075, 0.056, 2.3));
   }
 
-  // Bespoke high-likeness ASCII portrait sculpted from the photo (eyes, brows, bindi, sunlit nose & nose stud)
-  const eyeRamp = ' .,:;-~=+*#%@';
-  const eyeArt = [
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "                                                                      .",
-    "                                          .",
-    "                           ..,.           .                             .                               .",
-    "                ..,,,....,,..,,,..                        .           . .. .                          .......",
-    "             ..,,::;:,;;:;;;:::;,:;::;:..,,..                ...     ...  .                         ...........",
-    "            .,,,::::::;:::::,,,::~--=~~=~~~~~;;:.. ..         .............                         ............",
-    "               .......,,,....,:::--~-;-++**=*#++=~--;,. ..        ....  ..                        ...............",
-    "              .                .... ...,::;----++++;;--~:;;..      .......                         ..............",
-    "                 . .  .  .         .      ..,;;;;-=+*#*:;-=-:,,                              ,.     .............",
-    "                                              ...,:;-=+%%#***+=-:;-:                       +;;       .............",
-    "                                                  .,.,;-~==+=*==-~~-~;:.                 ,:@*%           ........",
-    "                     . ................               .::;;--~~-~---~;;:,.,.   .        ..               ........",
-    "                     ., .,:;-=*#%@@%@%%#%#+~;;.        .,:;;;--;-;;;;;:::,,.....                              ..",
-    "                  ....:-~,=#*+~:,. .........,;*#**+-,   .:;;;;;;;;;::::::,,,,,...                       ....",
-    "                   ....:~#=:,,:,,~~==~::.::,...,,..:-~==-,.::::::::::::::,,,,,,.                     ,,:;-;;;-;,,,",
-    "              ...,,:;;;-;;--;~==--=+*#++=;**;+#;:::... :=#*;::::::::::::::::,.....                 ,:;--=+**++=~;,.",
-    "            ..:::;;:::;-~+++##~;~@@@@@@%@@@@@%@~,-%*+~,  .;#=::::::::::::::::,,,...               :;;---~==++~+-;,.",
-    "              ...  ..  .;+=++**=:#@#@@@@@@%*-*@~  .~+++=:  .#+;:::::;;:::::::::,,..   ......    .:-----------;...",
-    "                       .,;=~~~==+@@*%@@@@@=+==#=.....;,~##: .*%-::::;;;;;::::::,,.   .......... ,;~-;;;;;;-;:.",
-    "                       .,;-;;:---;;@@@@=,@@-@#@;....   ,:~#~.,++;,::;;;;;;::::,,..  ...,,,.... ,-~--~~=-;~-;~--,.",
-    "                        ..:~~;:...,,.;#+#@@@@@-...    ,:-=+%+.,%*;::;;;::::::,,,.  ..,,:::,,..,--~++=~;;. ...,,,,.,",
-    "                        ..,,:-==:. ..    ..:,      ..;+*@%**@#.,==;;:::::::,,,,.. ...::--;:,,.:~#@@@@@%%*=+=:.....",
-    "                        ..,:;:,;~;;,.        ..        .:~+%@@~  ;;:::,::::::,,....,::;==~;:,:@@@@@+@@%*@-:~=-:,,",
-    "                           .,;-~-;:-:-;,..  . .,.,,,,.   .....  .,,::,,,,:::::,,,. .::-++~::,@@@@*@@@@@@@;  .;--,..",
-    "                              .:~+=-;::;;-:,:,,, ..    ..,..   ...,,,...,:::::,,,. .,:-+*=;:,@@@@@+*~++++,    ,:.",
-    "                                 ,:-=*===~-----;,=----~;::,.    ,,.... ..,::::::,:. .:;=#+~;.@%%@@@@@@@%: .  ..",
-    "                           ......   .,:,;~~~----;-:,..        ,, ....   ..,::::,,:, .:;~#*=;..;-:.,,,,,.,,.",
-    "                         ........,,.,......                   ..         .,,::::::,..,:;*#*-:.-=~-+~-;;::-:,,",
-    "                       ..........,,,,,,,,.,,:,,....   ....               .,,:::::::...::~##=:: :+#====~~--;,.",
-    "                       .........,,,,,,,,,,,,,,,:,.....     ....  ..      ..,,,:::;:,,...:**=::. ,:~=++++=~-:,.",
-    "                        ........,,,,,,,:,::::::,,,,,,........   .. .,    ...,,::;;;::, :.:-~~,..,,..,.,,...",
-    "                         .......,,,,,,::::::::::::::::,:,....   ..,.... ...,::;-------;...~##=:;;;:::.........",
-    "                         ..........,,,,:::::;;;;;;;;;::::.....   .. . ....,,,,:;--;:;-:...~###:-~-;::,,,,.....",
-    "                          .........,,,,:::::;;;;;-;;-;;;:....   ..........,,,,::;------,,.;###~~~~=~~-;;::...",
-    "                           ..........,,,,,:::;-;;;;::;;:.....  ...,,...,,,,,,:;;;--~-~;...;+##==~~~-:-~-:,...",
-    "                               ........,,.,,,.,:;;;::::,..    .,,,,,,,,,::::::;---~=~~-,..;%##=-----;;;:,,..",
-    "                                ...........,,,::,:::::,      .,,,:::;;;;;;;;::;-~~~=+~-:..,+##+;;:,,:,,....",
-    "                                  ..........,,,,,,,,::      .,:;;----;;;;;;;;;;-~~~=+~-, .:;##*-,,,,,,....",
-    "                                   ..........,,,,,,,.    ...,;--~~~---;;;;;;;;;--~~~~~-:..:;=##~......",
-    "                                      ..........,,,   ..,,,,:;--~~~---;;;;:::;;-~==~~-;:..,:-#*=:;,,...",
-    "                                       ...........   .,:;;;::::;~=~~~-----;;::,;*+*=~;;: .,:=**=~-;,,..",
-    "                                       .........   ..,::;;::,....:::,,;-==*+;;:.:=*-;;:: .,:-**++;~:,...",
-    "                                           ...   .......,:::.    ..... ,:.*@*-;:,,,:::,,  .::~*+~=~;,,.",
-    "                                                        ,-=:,   .....:,=. ,-~-;:,,,,.... ..::-=+~~,-:..",
-    "                                            ..,,::,     ;+=;,    ...,,:=++=,:,,,.....    ..,:;-~~--,:.",
-    "                                         .,,,::,,..     ;++;:.    ...,,:,,. .......,..   ...,:;;::,,..",
-    "                                      ...,,,...         ,-*~,,.      ......  ..,,......   ...,,,,...",
-    "                                     .......            ..:-,....            ..........     ....",
-    "                                                           ...",
-    "",
-    ""
-  ];
-  const sunMap = [
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "00000000000000000000000000000000000000000000000000000000000000000000000",
-    "0000000000000000000000000000000000000000000",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010111",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001111",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000011100000000000000000000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111100000000000000000111100",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000000000000000011",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111100000000000000000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111110000000000000000000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000000000000000000",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111110000000000000000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000000000000",
-    "0000000000000000000000000000000001101000000000000000000000000000000000000000000000000111111110000000000000000",
-    "0000000000000000000000000000000001111111101111100000000000000000000000000000000000000011111111000000000000000",
-    "00000000000000000000000000000000111111111111111110000000000000000000000000000000000000001111110000000000000000",
-    "00000000000000000000000000000000111111111111111111111000000000000000000000000000000000010111110001001000000",
-    "00000000000000000000000000000000111111111111111111111111100000000000000000000000000000000011111111111000011111",
-    "00000000000000000000000000000000000111111111111111111111100000000000000000000000000000000011111111111111111111",
-    "0000000000000000000000000000000000011111111111111111111110000000000000000000000000000000101111111111111111111",
-    "0000000000000000000000000000000000000111111111111111111100000000000000000000000000000000001111111111111111111",
-    "000000000000000000000000000000000000000110111011111111110000000000000000000000000000000000111111111111111111",
-    "00000000000000000000000000000000000000000001111111111110000000000000000000000000000000000011111111111111111",
-    "0000000000000000000000000000000000000000000011111111110000000000000000000000000000000000001111111111111111",
-    "000000000000000000000000000000000000000000000111111100000000000000000000000000000000000000111111000000",
-    "0000000000000000000000000000000000000000000000001110000000000000000000000000000000000000001111111000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000",
-    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000",
-    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111100000",
-    "0000000000000000000000000000000000000000000000000000000000000000000001100001000000000000000111111110000",
-    "000000000000000000000000000000000000000000000000000000000000000000001110000000000000000000011111111100",
-    "000000000000000000000000000000000000000000000000000000000000000000000111110000000000000000001111111110",
-    "0000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000011111111",
-    "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111",
-    "00000000000000000000000000000000000000000000000000000000000000",
-    "",
-    ""
-  ];
-  const eyeCols = 132;
-  const eyeRows = eyeArt.length;
-  const cellW = 12.6;
-  const cellH = 20.6;
-  const artW = eyeCols * cellW;
-  const artH = eyeRows * cellH;
-
-  // Anatomical eye socket ellipses (measured directly on the 132x58 grid)
-  const eyeSockets = [
-    { c0: 42.5, rx: 21.5, top: 20.8, topArc: 5.4, bot: 29.8, botArc: 3.2 },
-    { c0: 107.0, rx: 13.0, top: 26.2, topArc: 3.6, bot: 34.0, botArc: 2.6 }
-  ];
-
-  function socketBounds(s, c) {
-    const u = (c - s.c0) / s.rx;
-    if (abs(u) >= 1) return null;
-    const u2 = u * u;
-    return { u, top: s.top + s.topArc * u2, bot: s.bot - s.botArc * u2 };
+  function playFlowerChord(id) {
+    if (!soundEnabled) return;
+    const chords = [[3, 5, 7], [2, 4, 6], [0, 3, 5]];
+    chords[id % 3].forEach((idx, i) => playChime(SCALE[idx], i * 0.065, 0.05, 1.55));
   }
 
-  // Cached glyph sprite atlas (4 rows: main sculpted features, sunlit nose/cheek highlights, gold bindi & nose stud, bright ripple)
-  const atlas = surface(eyeRamp.length * 32, 4 * 32);
-  const atlasPen = atlas.getContext('2d');
+  // Lily petal geometry landmarks: margin, rib, margin
+  const open = [
+    [
+      [-33,-7, -32,-24, -14,-45], [-88,-8, -85,-55, -58,-106],
+      [-142,-28, -141,-81, -126,-135], [-180,-61, -194,-98, -191,-130],
+      [-213,-98, -226,-107, -228,-118], [-247,-105]
+    ],[
+      [21,-47, 39,-26, 48,-6], [73,-112, 94,-65, 103,-16],
+      [141,-147, 153,-99, 158,-46], [196,-138, 203,-119, 202,-89],
+      [234,-120, 234,-115, 232,-119], [249,-96]
+    ],[
+      [37,29, -3,40, -34,29], [54,70, -11,84, -69,70],
+      [37,120, -20,131, -80,118], [-5,157, -42,157, -76,150],
+      [-47,175, -64,169, -76,163], [-87,164]
+    ],[
+      [-34,-42, -3,-44, 27,-33], [-72,-99, -11,-100, 49,-83],
+      [-57,-161, -7,-153, 46,-133], [-20,-202, 10,-198, 43,-182],
+      [19,-222, 30,-221, 35,-219], [52,-233]
+    ],[
+      [-24,36, -40,12, -41,-17], [-65,86, -93,24, -100,-31],
+      [-133,100, -151,42, -163,-14], [-188,97, -196,60, -211,25],
+      [-224,99, -222,91, -230,73], [-234,119]
+    ],[
+      [45,-19, 43,15, 21,41], [113,-43, 101,19, 56,92],
+      [171,-13, 152,46, 107,106], [204,32, 187,77, 151,105],
+      [201,99, 193,109, 177,117], [180,137]
+    ]
+  ];
+  const profile = [
+    [
+      [-33,-17, -17,-41, 8,-52], [-80,-73, -35,-98, 11,-114],
+      [-86,-126, -43,-146, -13,-169], [-74,-180, -57,-188, -49,-200],
+      [-80,-218]
+    ],[
+      [26,-48, 46,-39, 51,-20], [73,-107, 103,-77, 118,-44],
+      [141,-128, 154,-98, 186,-62], [191,-114, 208,-90, 222,-64],
+      [233,-78, 238,-63, 241,-55], [246,-40]
+    ],[
+      [42,-17, 46,12, 26,29], [113,-18, 95,38, 64,67],
+      [170,16, 133,65, 96,93], [186,83, 147,100, 114,108],
+      [165,128, 147,121, 120,120], [129,134]
+    ],[
+      [-15,-49, 10,-46, 42,-37], [-16,-119, 43,-109, 103,-85],
+      [9,-173, 77,-156, 121,-127], [58,-209, 99,-185, 130,-158],
+      [115,-213, 132,-198, 143,-187], [158,-204]
+    ],[
+      [-21,17, -38,-1, -44,-34], [-78,29, -89,-24, -84,-90],
+      [-137,9, -145,-47, -146,-99], [-178,-27, -198,-60, -214,-89],
+      [-217,-50, -233,-58, -249,-60], [-256,-34]
+    ],[
+      [35,-16, 55,-2, 43,24], [96,-54, 119,-12, 102,39],
+      [169,-60, 185,-22, 172,24], [231,-38, 231,-9, 203,20],
+      [254,-2, 246,15, 224,32], [237,58]
+    ]
+  ];
+  const tilted = [
+    [
+      [-32,-3, -37,-24, -19,-50], [-87,-12, -84,-55, -58,-109],
+      [-138,-42, -137,-96, -109,-148], [-159,-102, -163,-135, -155,-166],
+      [-186,-150, -187,-164, -182,-176], [-210,-177]
+    ],[
+      [35,-48, 46,-34, 43,-9], [76,-114, 101,-70, 102,-26],
+      [136,-147, 164,-93, 157,-46], [208,-128, 214,-86, 205,-55],
+      [246,-82, 243,-68, 231,-58], [255,-37]
+    ],[
+      [41,22, 16,34, -23,26], [80,53, 27,77, -24,76],
+      [107,98, 55,124, -4,125], [101,134, 79,152, 40,162],
+      [99,167, 90,175, 79,181], [92,192]
+    ],[
+      [-28,-37, 6,-45, 33,-37], [-44,-100, 13,-99, 78,-65],
+      [-26,-148, 37,-145, 101,-114], [22,-188, 77,-179, 114,-153],
+      [88,-206, 112,-193, 130,-177], [148,-192]
+    ],[
+      [-23,28, -48,7, -45,-20], [-85,72, -99,6, -91,-60],
+      [-152,73, -155,3, -163,-61], [-206,58, -213,15, -222,-30],
+      [-243,65, -245,43, -251,14], [-262,83]
+    ],[
+      [41,-16, 49,8, 27,36], [107,-27, 109,17, 70,72],
+      [178,-19, 158,32, 134,87], [226,13, 202,61, 167,94],
+      [229,84, 218,101, 197,107], [203,129]
+    ]
+  ];
 
-  function rebuildAtlas() {
-    atlasPen.clearRect(0, 0, atlas.width, atlas.height);
-    atlasPen.font = '500 24px ' + mono;
-    atlasPen.textAlign = 'center';
-    atlasPen.textBaseline = 'middle';
-    for (let i = 1; i < eyeRamp.length; i++) {
-      const ch = eyeRamp[i];
-      const toneIdx = min(10, floor((i / (eyeRamp.length - 1)) * 11));
+  function spline(rows, t) {
+    const n = rows.length - 1, z = t * n, i = min(floor(z), n - 1), k = z - i;
+    const a = rows[max(0, i - 1)], b = rows[i], c = rows[i + 1], d = rows[min(i + 2, n)];
+    return b.map((v, j) => v + .5 * k * (c[j] - a[j] + k * (2 * a[j] - 5 * v + 4 * c[j] - d[j] + k * (3 * (v - c[j]) + d[j] - a[j]))));
+  }
 
-      const mainCol = theme.tones[toneIdx];
-      atlasPen.fillStyle = mainCol;
-      atlasPen.shadowColor = mainCol;
-      atlasPen.shadowBlur = i > 8 ? 7 : 3;
-      atlasPen.fillText(ch, i * 32 + 16, 16);
-
-      const sunCol = theme.sunTones[toneIdx];
-      atlasPen.fillStyle = sunCol;
-      atlasPen.shadowColor = sunCol;
-      atlasPen.shadowBlur = i > 7 ? 8 : 4;
-      atlasPen.fillText(ch, i * 32 + 16, 48);
-
-      const goldCol = i >= 8 ? theme.goldHigh : theme.goldMid;
-      atlasPen.fillStyle = goldCol;
-      atlasPen.shadowColor = goldCol;
-      atlasPen.shadowBlur = 10;
-      atlasPen.fillText(ch, i * 32 + 16, 80);
-
-      atlasPen.fillStyle = theme.ripple;
-      atlasPen.shadowColor = theme.ripple;
-      atlasPen.shadowBlur = 10;
-      atlasPen.fillText(ch, i * 32 + 16, 112);
+  function petalSections(rows, phase, count) {
+    const tip = rows.at(-1);
+    const keys = [[0,0,0,0,0,0], ...rows.slice(0, -1), [...tip, ...tip, ...tip]];
+    const length = hypot(...tip), dx = tip[0] / length, dy = tip[1] / length;
+    const sections = [];
+    for (let j = 0; j <= count; j++) {
+      const t = j / count, a = spline(keys, t), e = sin(PI * t);
+      const halfWidth = hypot(a[4] - a[0], a[5] - a[1]) * .5;
+      const wave = (s) => {
+        const z = t * TAU + phase + 2.56 * s;
+        const w = (4.2 * sin(4 * z + sin(z * 3)) + 2.1 * sin(8 * z + .3) + 1.4 * sin(13 * z) + .65 * sin(23 * z));
+        const h = (5.1 * cos(4 * z + .7) + 2.8 * cos(7 * z + 1.8) + 1.7 * cos(12 * z) + .58 * sin(21 * z));
+        const strength = pow(e, .69) * (.4 + t * 1.45);
+        return [strength * (w * dx - h * dy), strength * (w * dy + h * dx)];
+      };
+      sections.push({ t, a, halfWidth, waves: [wave(0), wave(1)], bend: 1.9 * e * sin(phase + t * 13) });
     }
+    return sections;
   }
 
-  // Build interactive star-glyph nodes for the portrait
-  const nodes = [];
-  seed = 77421;
-  for (let r = 0; r < eyeRows; r++) {
-    const line = eyeArt[r];
-    const sLine = sunMap[r] || '';
-    for (let c = 0; c < line.length; c++) {
-      const lvl = eyeRamp.indexOf(line[c]);
-      if (lvl <= 0) continue;
-      const u = (c + 0.5) / eyeCols;
-      const v = (r + 0.5) / eyeRows;
-      const x = (u - 0.5) * artW;
-      const y = (v - 0.5) * artH;
+  const palette = new Uint8ClampedArray(4096 * 4);
+  for (let i = 0; i < 4096; i++) {
+    const d = i / 512;
+    palette[i * 4] = 255 * (1 - exp(-d * 4.2));
+    palette[i * 4 + 1] = 253 * (1 - exp(-.53 * d));
+    palette[i * 4 + 2] = 255 * (1 - exp(-1.19 * pow(d, .82)));
+    palette[i * 4 + 3] = 255 * (1 - exp(-d * 8));
+  }
 
-      const isBindi = r >= 15 && r <= 18 && c >= 89 && c <= 93 && lvl >= 3;
-      const isStud = r >= 48 && r <= 50 && c >= 74 && c <= 76 && lvl >= 4;
-      const isJewel = isBindi || isStud;
-      const isSun = !isJewel && sLine[c] === '1';
-      const isHigh = lvl >= 10;
+  function petal(ctx, rows, size, depth) {
+    const phase = range(0, 20), n = ceil(size * 395), m = ceil(size * 123);
+    const sections = petalSections(rows, phase, n);
+    const length = hypot(...rows.at(-1));
+    const cols = rows.flat();
+    const xs = cols.filter((_, i) => i % 2 === 0), ys = cols.filter((_, i) => i % 2 === 1);
+    const x0 = min(0, ...xs) - 32, y0 = min(0, ...ys) - 32;
+    const w = ceil((max(0, ...xs) - x0 + 32) * size), h = ceil((max(0, ...ys) - y0 + 32) * size);
+    const exposure = new Float32Array(w * h);
+    const texture = surface(w, h), pen = texture.getContext('2d');
+    const image = pen.createImageData(w, h);
+    const pixels = image.data;
+    const energy = size * size * length * depth / (n * m);
+    const freckles = [];
+    for (let i = -m; i <= m; i++) {
+      const side = i < 0 ? 0 : 1, b = side * 4;
+      const u = abs(i / m), v = u * u, edge = v * v;
+      const tooth = range(.69, 1.26) + (random() < .052 ? range(.55, 1.3) : 0);
+      const vein = .08 * sin(phase + u * 42 + side * 7) + .08 * sin(u * 89 + phase) + .04 * sin(u * 135);
+      const fringe = .58 * pow(u, 4) + 1.4 * pow(u, 24) + 2.2 * pow(u, 120);
+      const rib = .52 * exp(-v * 94) + .73 * exp(-v * 2000);
+      const fold = range(.8, 1.15);
+      const mark = random() < 10 / m ? floor(n * range(.16, .46) * (1 - .4 * u)) : 0;
+      for (let j = 1; j < n; j++) {
+        const { t, a, halfWidth, waves, bend } = sections[j];
+        const wave = waves[side];
+        const ripple = .62 * v + .38 * edge;
+        const x = (a[2] + (a[b] - a[2]) * u + wave[0] * ripple + bend * (1 - v) - x0) * size;
+        const y = (a[3] + (a[b + 1] - a[3]) * u + wave[1] * ripple + bend * (1 - v) - y0) * size;
+        const ix = x | 0, iy = y | 0, fx = x - ix, fy = y - iy, p = iy * w + ix;
+        const silk = .32 + .09 * sin(phase + i / m * 8 + t * 5) + .13 * sin(phase + u * 13 - t * 4 + side * 3.8) + vein;
+        const light = max(.08, silk) * (.75 + .48 * t) + rib * (1.3 - t) + fringe * (.56 + .68 * t) + .37 * t * t * t;
+        const flux = energy * tooth * light * halfWidth * (.65 + .35 * clamp(t * 5));
+        exposure[p] += flux * (1 - fx) * (1 - fy);
+        exposure[p + 1] += flux * fx * (1 - fy);
+        exposure[p + w] += flux * (1 - fx) * fy;
+        exposure[p + w + 1] += flux * fx * fy;
+        if (j === mark && u < .82) freckles.push([x, y, fold]);
+      }
+    }
+    for (let k = 0; k < exposure.length; k++) {
+      if (exposure[k] === 0) continue;
+      const p = min(4095, (512 * exposure[k] * range(.947, 1.053)) | 0);
+      pixels[4 * k] = palette[4 * p]; pixels[4 * k + 1] = palette[4 * p + 1];
+      pixels[4 * k + 2] = palette[4 * p + 2]; pixels[4 * k + 3] = palette[4 * p + 3] * .935;
+    }
+    pen.putImageData(image, 0, 0);
+    const angle = atan2(...rows.at(-1).slice().reverse());
+    for (const [x, y, scale] of freckles) {
+      const r = scale * size * range(.5, 1.48);
+      pen.beginPath();
+      pen.ellipse(x, y, r * 1.6, r * .72, angle + range(-.38, .38), 0, TAU);
+      pen.fillStyle = '#750331a6'; pen.fill();
+      dot(pen, x, y + r * .7, r * .44, '#ffcaba99');
+    }
+    for (let i = 0; i < 220; i++) {
+      const { a, waves } = sections[floor(n * range(.13, .98))];
+      const side = random() < .5 ? 0 : 1, b = side * 4, u = 1 - pow(random(), 3);
+      const r = size * range(.1, .62);
+      const x = a[2] + (a[b] - a[2]) * u + waves[side][0] * u * u * u;
+      const y = a[3] + (a[b + 1] - a[3]) * u + waves[side][1] * u * u * u;
+      dot(pen, (x - x0) * size, (y - y0) * size, r, '#fff7e6be');
+    }
+    ctx.drawImage(texture, x0, y0, w / size, h / size);
+  }
 
-      let eyeSlot = -1;
-      let browDip = 0;
-      for (const s of eyeSockets) {
-        const b = socketBounds(s, c + 0.5);
-        if (b) {
-          if (r + 0.5 >= b.top - 0.4 && r + 0.5 <= b.bot + 0.5) {
-            eyeSlot = clamp((r + 0.5 - b.top) / max(0.5, b.bot - b.top));
-          } else if (r + 0.5 < b.top && r >= 9) {
-            browDip = max(browDip, (1 - b.u * b.u) * clamp((r - 9) / 9));
+  function stamens(ctx, side) {
+    const fan = side ? [
+      [52,-77, 24,-67, -.56], [85,-108, 32,-78, .46], [125,-99, 53,-89, .19],
+      [142,-63, 75,-65, .78], [108,-39, 55,-52, 1.2], [75,-56, 36,-58, .98],
+      [157,-109, 76,-92, .3]
+    ] : [
+      [-73,-62, -28,-58, -.42], [-52,-99, -16,-81, -.16], [-16,-111, -6,-78, .32],
+      [22,-80, 6,-67, .5], [50,-53, 17,-51, .9], [-32,-52, -11,-42, -.59],
+      [-37,-126, -3,-89, -.23]
+    ];
+    glow(ctx, 0, 0, 54, '#ff8238', .5);
+    glow(ctx, 0, 0, 28, '#fff290', .9);
+    for (let i = 0; i < fan.length; i++) {
+      const [x, y, cx, cy, angle] = fan[i];
+      const path = new Path2D();
+      path.moveTo(range(-4, 4), 1); path.quadraticCurveTo(cx, cy, x, y);
+      const g = ctx.createLinearGradient(0, 0, x, y);
+      g.addColorStop(0, '#ffbe55'); g.addColorStop(.32, '#ffffdb');
+      g.addColorStop(.78, '#fff2ba'); g.addColorStop(1, '#ed9951');
+      line(ctx, path, '#89102d69', 4.4);
+      line(ctx, path, g, i === 6 ? 4.3 : 3.5);
+      line(ctx, path, '#ffffe7', .72);
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(angle);
+      glow(ctx, 0, 0, 16, '#ffbe49', .5);
+      if (i === 6) {
+        for (const [u, v] of [[0, -2.2], [-2, 1], [2, 1]]) {
+          dot(ctx, u, v, 2.9, '#ffd787');
+          dot(ctx, u - .6, v - 1, 1.6, '#fff5cf');
+        }
+      } else {
+        const pod = new Path2D('M-9 1 Q0 -4 9 0');
+        line(ctx, pod, '#a7350d', 6.3);
+        line(ctx, pod, '#ffab29', 7.5);
+        line(ctx, pod, '#fff195', 2.9);
+        for (let k = 0; k < 62; k++) {
+          const u = range(-10, 10), v = range(-3, 2) + .018 * u * u;
+          dot(ctx, u, v, range(.22, .95), random() < .6 ? '#fff6b6' : '#eb8417');
+        }
+        for (let k = 0; k < 12; k++) dot(ctx, range(-13, 13), range(-7, 6), range(.18, .74), '#ffdc7b');
+      }
+      ctx.restore();
+    }
+    glow(ctx, 0, 0, 13, '#fffeda');
+  }
+
+  function illuminate(canvas, ctx) {
+    ctx.save(); ctx.resetTransform();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [diameter, power] of [[91, .26], [29, .18], [10, .12]]) {
+      const layer = surface(diameter);
+      const brush = layer.getContext('2d');
+      brush.imageSmoothingQuality = 'high';
+      brush.drawImage(canvas, 0, 0, diameter, diameter);
+      ctx.globalAlpha = power;
+      ctx.drawImage(layer, 0, 0, canvas.width, canvas.height);
+    }
+    ctx.restore();
+  }
+
+  const studies = [];
+  function study(id) {
+    const source = surface(594);
+    const ctx = source.getContext('2d', { willReadFrequently: true });
+    ctx.translate(297, 297);
+    if (id === 1) ctx.rotate(.12);
+    if (id === 2) { ctx.rotate(-.09); ctx.scale(-1, .97); }
+    if (id === 0) ctx.rotate(-.085);
+    const petals = [open, profile, tilted][id];
+    seed = 83296 + id * 784;
+    petals.forEach((p, i) => petal(ctx, p, 1, [.85, .92, .81, 1.14, 1, 1.13][i]));
+    ctx.save();
+    if (id === 2) { ctx.rotate(-.25); ctx.scale(.78, 1); }
+    stamens(ctx, id !== 0);
+    ctx.restore();
+    illuminate(source, ctx);
+    return ctx.getImageData(0, 0, 594, 594).data;
+  }
+
+  const shuffle = () => Math.floor(Math.random() * 4294967296);
+  let arrangement = shuffle();
+
+  function sample(data, l, t, r, b) {
+    let light = 0, peak = 0, gold = 0, cross = 0;
+    const area = (r - l) * (b - t);
+    for (let y = t; y < b; y++) {
+      for (let x = l; x < r; x++) {
+        const i = 4 * (y * 594 + x), a = data[i + 3] / 255;
+        const v = (data[i] * .29 + data[i + 1] * .59 + data[i + 2] * .12) * a / 255;
+        const dx = x - (r + l - 1) * .5, dy = y - (b + t - 1) * .5;
+        light += v; peak = max(peak, v);
+        if (data[i + 1] > data[i + 2] + 10 && data[i + 1] > 119) gold += a;
+        cross += dx * dy * v;
+      }
+    }
+    const value = .68 * light / area + .32 * peak;
+    if (value < .020) return;
+    const bright = clamp((value - .026) * 1.12 + range(-.048, .048));
+    const level = min(10, floor(bright * 11));
+    const isGold = gold / area > .072;
+    let char = pick(PETAL_GLYPHS[level]);
+    let variant = level > 6 ? '*' : '+';
+    let color = theme.tones[level];
+
+    if (isGold) {
+      color = gold / area > .25 ? theme.stamenBright : theme.stamenMid;
+      char = gold / area > .55 ? '@' : gold / area > .29 ? '*' : '+';
+      variant = '*';
+    } else if (level > 1 && level < 7 && abs(cross) > light * .24 && random() < .52) {
+      char = cross > 0 ? '\\' : '/';
+    }
+    return { char, variant, color, level, isGold };
+  }
+
+  function typography(ctx, px) {
+    ctx.font = '500 ' + px + 'px ' + mono;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+  }
+
+  const heads = [];
+  function bouquetHead(canvas, id, x, y, z, grid) {
+    const diameter = 594 * grid.unit * z, density = grid.ratio;
+    const side = ceil(diameter * density);
+    canvas.width = canvas.height = side;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(density, density);
+    Object.assign(canvas.style, {
+      width: diameter + 'px',
+      height: diameter + 'px',
+      left: (x - diameter / 2) + 'px',
+      top: (y - diameter / 2) + 'px'
+    });
+    canvas.style.setProperty('--period', [5.8, 4.8, 5.1][id] + 's');
+    canvas.style.setProperty('--phase', [-2, -5, -.6][id] + 's');
+
+    const data = studies[id] ||= study(id);
+    const dx = grid.dx / (grid.unit * z), dy = grid.dy / (grid.unit * z);
+    const cols = floor(594 / dx), rows = floor(594 / dy);
+    const cells = [];
+    const mist = surface(cols, rows), brush = mist.getContext('2d');
+    seed = (arrangement + id * 7643) >>> 0;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const cell = sample(
+          data,
+          floor(594 * col / cols), floor(594 * row / rows),
+          floor(594 * (col + 1) / cols), floor(594 * (row + 1) / rows)
+        );
+        if (!cell) continue;
+        const u = (col + .5) / cols, v = (row + .5) / rows;
+        const dist = hypot(u - .5, v - .5);
+        const angle = atan2(v - .5, u - .5);
+        const delay = dist * (1.82 + .26 * sin(6 * angle)) + range(0, .10);
+        cells.push({ ...cell, x: u * diameter, y: v * diameter, u, v, delay, phase: range(0, TAU) });
+        brush.fillStyle = cell.color;
+        brush.fillRect(col, row, 1, 1);
+      }
+    }
+
+    const aura = surface(side), blur = aura.getContext('2d');
+    blur.globalAlpha = .19;
+    blur.drawImage(mist, 0, 0, side, side);
+    for (const [n, a] of [[18, .15], [8, .11]]) {
+      const soft = surface(n);
+      const sbrush = soft.getContext('2d');
+      sbrush.imageSmoothingQuality = 'high';
+      sbrush.drawImage(mist, 0, 0, n, n);
+      blur.globalAlpha = a;
+      blur.drawImage(soft, 0, 0, side, side);
+    }
+
+    typography(ctx, grid.font);
+    const head = {
+      id, ctx, diameter, cx: x, cy: y, radius: diameter * .44,
+      cells, aura, rest: surface(side), ripples: []
+    };
+    heads.push(head);
+    paintHead(head, 2);
+    head.rest.getContext('2d').drawImage(canvas, 0, 0);
+  }
+
+  function paintHead({ ctx, diameter, cells, aura }, age) {
+    const center = diameter / 2;
+    ctx.clearRect(0, 0, diameter, diameter);
+    const spread = clamp((age - .08) / 1.25);
+    const inset = center * (1 - spread) ** 1.6;
+    ctx.globalAlpha = spread * spread;
+    ctx.drawImage(aura, inset, inset, diameter - inset * 2, diameter - inset * 2);
+    for (const c of cells) {
+      const openAmt = clamp((age - c.delay) / .56);
+      if (openAmt === 0) continue;
+      const curl = (1 - openAmt) ** 3;
+      const x = lerp(c.x, center, .36 * curl);
+      const y = lerp(c.y, center, .5 * curl) - diameter * .055 * curl;
+      ctx.globalAlpha = clamp(openAmt * 2.7);
+      ctx.fillStyle = c.color;
+      ctx.fillText(openAmt < .18 ? '.' : openAmt < .42 ? c.variant : c.char, x, y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function restore({ ctx, rest }) {
+    ctx.save();
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, rest.width, rest.height);
+    ctx.drawImage(rest, 0, 0);
+    ctx.restore();
+  }
+
+  function renderFlowerEffects(head, ambientElapsed, nowSec) {
+    const hasAmbient = ambientElapsed >= 0;
+    head.ripples = head.ripples.filter(r => nowSec - r.born < 1.35);
+    const hasRipples = head.ripples.length > 0;
+    if (!hasAmbient && !hasRipples) return false;
+
+    restore(head);
+    const { ctx, cells } = head;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (const c of cells) {
+      if (hasAmbient && c.level >= 2) {
+        const distance = hypot(c.u - .5, c.v - .5);
+        const t = (ambientElapsed - distance * 3.2 - .12 * sin(c.phase)) / .53;
+        if (t > 0 && t < 1) {
+          ctx.globalAlpha = sin(PI * t) ** 2;
+          ctx.fillStyle = c.phase < .30 ? theme.glintA : theme.glintB;
+          ctx.fillText(c.phase < .22 ? '*' : c.char, c.x, c.y);
+        }
+      }
+      if (hasRipples) {
+        for (const r of head.ripples) {
+          const dt = nowSec - r.born;
+          const dist = hypot(c.u - r.u, c.v - r.v);
+          const waveFront = dt * 0.78;
+          const band = 1 - abs(dist - waveFront) / 0.16;
+          if (band > 0) {
+            const fade = clamp(1 - dt / 1.35);
+            ctx.globalAlpha = clamp(band * band * fade * 0.92);
+            ctx.fillStyle = c.isGold || c.phase < .4 ? theme.stamenBright : theme.roseBright;
+            ctx.fillText(band > 0.72 && c.phase < 0.35 ? '*' : c.char, c.x, c.y);
           }
         }
       }
+    }
+    ctx.restore();
+    return true;
+  }
 
-      const dist = hypot((u - 0.5) * 1.15, (v - 0.5) * 1.25);
-      const scatterAng = atan2(y, x) + range(-1.35, 1.35);
-      const scatterRad = range(0.32, 1.05);
+  // Slender golden ASCII stems & airy botanical lily leaves (no names)
+  const stalks = [];
+  const leaves = [];
+  function stems(ctx, points, end, grid) {
+    const { dx, dy, unit } = grid;
+    const xx = dx / unit, yy = dy / unit;
+    typography(ctx, grid.font / unit);
+    stalks.length = 0;
+    leaves.length = 0;
 
-      nodes.push({
-        x, y, u, v, lvl,
-        row: isJewel ? 2 : (isSun ? 1 : 0),
-        isJewel,
-        spark: isJewel || isHigh,
-        eyeSlot,
-        browDip,
-        dist,
-        sx: cos(scatterAng) * scatterRad,
-        sy: sin(scatterAng) * scatterRad,
-        swirl: (random() > 0.5 ? 1 : -1) * range(0.45, 1.35),
-        gatherDelay: isJewel ? 0.24 : (0.14 + dist * 0.42 + range(0, 0.34)),
-        gatherDur: range(1.55, 2.25),
-        phase: range(0, TAU),
-        freq: range(1.2, 2.8),
-        ox: 0, oy: 0, vx: 0, vy: 0, glowBoost: 0
-      });
+    const leafSpecs = [
+      [2, 0.56, -1, 132, 60, 26],
+      [1, 0.58,  1, 136, 62, 28],
+      [0, 0.72,  1, 108, 46, 22]
+    ];
+
+    const stemPos = (i, t) => {
+      const [x, y] = points[i];
+      const dest = [34, -72, 68][i], cx = [64, 203, -212][i], bx = [-68, 10, 48][i];
+      const s = 1 - t;
+      return [
+        x * s * s * s + 3 * cx * t * s * s + 3 * bx * t * t * s + dest * t * t * t,
+        y + t * (end - y)
+      ];
+    };
+
+    for (const [i, [x, y]] of points.entries()) {
+      const count = Math.round((end - y) / yy);
+      let prev = x;
+      for (let j = 0; j <= count; j++) {
+        const t = j / count, s = 1 - t;
+        const [u, py] = stemPos(i, t);
+        const char = abs(u - prev) < xx * .42 ? '|' : (u > prev ? '\\' : '/');
+        prev = u;
+        const fade = clamp((t - 0.04) / 0.14);
+        stalks.push({ char, x: u, y: py, start: s * (.38 + i * .24), fade });
+      }
+    }
+
+    const stepUnit = max(11.5, xx * 1.48);
+    for (const [stemIdx, tAttach, side, len, lift, droop] of leafSpecs) {
+      const [ax, ay] = stemPos(stemIdx, tAttach);
+      const baseStart = (1 - tAttach) * (.38 + stemIdx * .24) + 0.16;
+      const steps = max(7, Math.round(len / stepUnit));
+      for (let step = 1; step <= steps; step++) {
+        const p = step / steps;
+        const lx = ax + side * len * p;
+        const ly = ay - lift * sin(p * PI * 0.78) + droop * p * p;
+        const width = sin(p * PI) * 15;
+        const rows = width > 9 ? [-0.65, 0.65] : [0];
+        for (const rOff of rows) {
+          const toneIdx = p > 0.76 ? 3 : rOff > 0 ? 0 : p > 0.38 ? 2 : 1;
+          const char = p > 0.85
+            ? (side > 0 ? '\\' : '/')
+            : rOff === 0
+              ? '~'
+              : (rOff * side > 0 ? '-' : (side > 0 ? '/' : '\\'));
+          leaves.push({
+            char,
+            x: lx + rOff * 4 * side,
+            y: ly + rOff * (width * 0.68),
+            toneIdx,
+            start: baseStart + p * 0.42
+          });
+        }
+      }
     }
   }
 
-  // Background starfield & drifting sparkles
-  const bgStars = [];
+  function paintStems(age) {
+    const ctx = garden.getContext('2d');
+    ctx.save();
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, garden.width, garden.height);
+    ctx.restore();
+
+    for (const lf of leaves) {
+      const alpha = clamp((age - lf.start) * 6.5) * 0.78;
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = theme.leaf[lf.toneIdx];
+      ctx.fillText(lf.char, lf.x, lf.y);
+    }
+
+    ctx.fillStyle = theme.stem;
+    for (const c of stalks) {
+      const alpha = clamp((age - c.start) * 9) * c.fade;
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      ctx.fillText(c.char, c.x, c.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function sparkles(width, height, unit, portrait) {
+    scene.querySelectorAll('.light').forEach(star => star.remove());
+    const anchors = [
+      [-337,192,-274,128,'+'], [151,87,173,93,'.'],
+      [372,286,277,245,'*'], [472,537,309,537,'.'],
+      [267,731,203,784,'+'], [-225,811,-186,756,'.'],
+      [-464,429,-286,417,'*'], [-140,96,-181,73,'.'],
+      [-514,626,-255,700,'.'], [138,612,63,677,'.'],
+      [-88,684,-245,362,'+'], [314,141,102,364,'.']
+    ];
+    seed = arrangement ^ 9141;
+    const fragment = document.createDocumentFragment();
+    for (const [x, y, u, v, char] of anchors) {
+      const star = document.createElement('span');
+      star.className = 'light';
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = char;
+      const px = max(10, unit * range(12, 19));
+      star.style.left = (width / 2 + (lerp(x, u, portrait) + range(-14, 14)) * unit - .3 * px) + 'px';
+      star.style.top = (height * (lerp(y, v, portrait) + range(-14, 14)) / 1000 - .5 * px) + 'px';
+      star.style.fontSize = px + 'px';
+      star.style.setProperty('--period', range(1.8, 4.1) + 's');
+      star.style.setProperty('--phase', range(-6, 0) + 's');
+      star.style.setProperty('--ink', random() > .4 ? theme.sparkA : theme.sparkB);
+      star.style.setProperty('--strength', char === '.' ? '.56' : '.82');
+      fragment.appendChild(star);
+    }
+    stageLayer.appendChild(fragment);
+  }
+
+  // Living atmospheric pollen & touch bursts (pure ASCII symbols)
+  const motes = [];
   const bursts = [];
   const halos = [];
-  const ripples = [];
 
-  function initSky(width, height) {
-    bgStars.length = 0;
-    const count = width < 600 ? 48 : 84;
+  function initMotes(width, height) {
+    motes.length = 0;
+    const count = width < 600 ? 28 : 42;
     for (let i = 0; i < count; i++) {
-      const sym = i % 5 === 0 ? '+' : i % 7 === 0 ? '·' : null;
-      bgStars.push({
+      const isSym = i % 3 === 0;
+      motes.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 0.7 + Math.random() * 1.5,
-        sym,
-        vy: -3 - Math.random() * 7,
-        vx: (Math.random() - 0.5) * 3,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -8 - Math.random() * 14,
+        size: isSym ? 9 + Math.random() * 6 : 1.1 + Math.random() * 1.9,
+        char: isSym ? SPARK_GLYPHS[i % SPARK_GLYPHS.length] : null,
         phase: Math.random() * TAU,
-        freq: 0.5 + Math.random() * 1.4,
-        warm: Math.random() > 0.36,
-        alpha: 0.16 + Math.random() * 0.42
+        freq: 0.6 + Math.random() * 1.1,
+        warm: Math.random() > 0.42,
+        alpha: 0.22 + Math.random() * 0.45
       });
     }
   }
 
-  function emitBurst(x, y, count = 16, spread = 1) {
-    halos.push({ x, y, born: performance.now() / 1000, maxR: 58 + 24 * spread });
-    const syms = ['+', '*', '·', '✦', '.'];
+  function emitBurst(x, y, count = 18, spread = 1) {
+    halos.push({ x, y, born: performance.now() / 1000, maxR: 56 + 26 * spread });
     for (let i = 0; i < count; i++) {
       const ang = (TAU * i) / count + (Math.random() - 0.5) * 0.45;
       const spd = (24 + Math.random() * 78) * spread;
@@ -803,322 +1353,35 @@
       bursts.push({
         x, y,
         vx: cos(ang) * spd,
-        vy: sin(ang) * spd - 22,
+        vy: sin(ang) * spd - 24,
         life: 0,
-        maxLife: 0.9 + Math.random() * 0.75,
-        size: isSym ? 10 + Math.random() * 5 : 1.4 + Math.random() * 2.0,
-        char: isSym ? syms[i % syms.length] : null,
-        warm: Math.random() > 0.35
+        maxLife: 0.95 + Math.random() * 0.75,
+        size: isSym ? 10 + Math.random() * 6 : 1.6 + Math.random() * 2.1,
+        char: isSym ? SPARK_GLYPHS[i % SPARK_GLYPHS.length] : null,
+        warm: Math.random() > 0.42,
+        rot: (Math.random() - 0.5) * 0.4
       });
     }
   }
 
   function emitTrail(x, y) {
-    if (bursts.length > 130) return;
-    const syms = ['·', '+', '*', '.'];
-    const isSym = Math.random() < 0.4;
+    if (bursts.length > 140) return;
+    const isSym = Math.random() < 0.42;
     bursts.push({
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + (Math.random() - 0.5) * 10,
-      vx: (Math.random() - 0.5) * 18,
-      vy: -12 - Math.random() * 24,
+      x: x + (Math.random() - 0.5) * 8,
+      y: y + (Math.random() - 0.5) * 8,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -14 - Math.random() * 24,
       life: 0,
-      maxLife: 0.7 + Math.random() * 0.5,
-      size: isSym ? 9 + Math.random() * 4 : 1.3 + Math.random() * 1.6,
-      char: isSym ? syms[Math.floor(Math.random() * syms.length)] : null,
-      warm: Math.random() > 0.38
+      maxLife: 0.75 + Math.random() * 0.55,
+      size: isSym ? 10 + Math.random() * 4 : 1.4 + Math.random() * 1.6,
+      char: isSym ? SPARK_GLYPHS[Math.floor(Math.random() * SPARK_GLYPHS.length)] : null,
+      warm: Math.random() > 0.4,
+      rot: (Math.random() - 0.5) * 0.3
     });
   }
 
-  function blinkPulse(t, start, closeDur = 0.12, holdDur = 0.05, openDur = 0.22) {
-    const dt = t - start;
-    if (dt <= 0) return 0;
-    if (dt < closeDur) return 0.5 - 0.5 * cos(PI * (dt / closeDur));
-    if (dt < closeDur + holdDur) return 1;
-    const op = (dt - closeDur - holdDur) / openDur;
-    if (op < 1) return 0.5 + 0.5 * cos(PI * op);
-    return 0;
-  }
-
-  const blinkStarts = [];
-  let nextAutoBlink = 2.95;
-
-  function triggerBlink(nowSec) {
-    blinkStarts.push(nowSec);
-    if (blinkStarts.length > 4) blinkStarts.shift();
-  }
-
-  let w = 0, h = 0, dpr = 1;
-  const view = { cx: 640, cy: 360, scale: 0.5, span: 900 };
-
-  function resize() {
-    const width = scene.clientWidth;
-    const height = scene.clientHeight;
-    if (!width || !height) return;
-    const ratio = min(window.devicePixelRatio || 1, 2.5, 4096 / max(width, height));
-    if (w === width && h === height && dpr === ratio) return;
-    w = width; h = height; dpr = ratio;
-
-    for (const c of [skyCanvas, gazeCanvas, sparksCanvas]) {
-      c.width = Math.round(width * ratio);
-      c.height = Math.round(height * ratio);
-    }
-
-    const portrait = height > width;
-    view.cx = width / 2;
-    view.cy = height * (portrait ? 0.46 : 0.47);
-    view.scale = min((width * (portrait ? 0.95 : 0.80)) / artW, (height * (portrait ? 0.64 : 0.72)) / artH);
-    view.span = max(width, height) * 0.62;
-    initSky(width, height);
-
-    if (still.matches) {
-      renderFrame(0.016, performance.now() / 1000, true);
-    }
-  }
-
-  let pointerActive = false;
-  let pointerDown = false;
-  let ptrX = -9999, ptrY = -9999;
-  let targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
-
-  let phaseStart = performance.now() / 1000;
-  let mode = 'gather';
-  let scatterStart = 0;
-  let paused = false;
-  let frame = 0;
-  let prevTs = 0;
-
-  function startGather(isReplay = false) {
-    const nowSec = performance.now() / 1000;
-    mode = 'gather';
-    phaseStart = nowSec;
-    hasSettled = false;
-    nextAutoBlink = nowSec + 2.95;
-    blinkStarts.length = 0;
-    for (const p of nodes) {
-      p.ox = 0; p.oy = 0; p.vx = 0; p.vy = 0; p.glowBoost = 0;
-    }
-    if (!still.matches) {
-      note.style.opacity = isReplay ? 0.35 : 0;
-      whisperEl.textContent = isReplay ? 'gathering the stars again…' : 'wait for the stars to gather…';
-      whisperEl.classList.remove('fading');
-    } else {
-      note.style.opacity = 1;
-      whisperEl.textContent = WHISPERS[0];
-    }
-    if (isReplay) playGatherChord();
-  }
-
-  function triggerScatterReplay() {
-    if (still.matches) return;
-    const nowSec = performance.now() / 1000;
-    mode = 'scatter';
-    scatterStart = nowSec;
-    emitBurst(view.cx, view.cy, 24, 1.35);
-    playGatherChord();
-    showWhisper('scattering into starlight…');
-  }
-
-  function renderFrame(dt, nowSec, staticSnapshot = false) {
-    // 1. Background starfield
-    skyCtx.save();
-    skyCtx.resetTransform();
-    skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
-    skyCtx.scale(dpr, dpr);
-    skyCtx.textAlign = 'center';
-    skyCtx.textBaseline = 'middle';
-    for (const s of bgStars) {
-      if (!staticSnapshot && !paused) {
-        s.x += (s.vx + sin(nowSec * s.freq + s.phase) * 3) * dt;
-        s.y += s.vy * dt;
-        if (s.y < -12) { s.y = h + 12; s.x = Math.random() * w; }
-        if (s.x < -12) s.x = w + 12;
-        if (s.x > w + 12) s.x = -12;
-      }
-      const tw = 0.48 + 0.52 * sin(nowSec * s.freq * 1.5 + s.phase);
-      skyCtx.globalAlpha = s.alpha * tw;
-      skyCtx.fillStyle = s.warm ? theme.sparkA : theme.sparkB;
-      if (s.sym) {
-        skyCtx.font = '400 10px ' + mono;
-        skyCtx.fillText(s.sym, s.x, s.y);
-      } else {
-        skyCtx.beginPath();
-        skyCtx.arc(s.x, s.y, s.r, 0, TAU);
-        skyCtx.fill();
-      }
-    }
-    skyCtx.restore();
-
-    // 2. Portrait timeline
-    const elapsed = staticSnapshot ? 10 : max(0, nowSec - phaseStart);
-    let scatterProg = 0;
-    if (mode === 'scatter' && !staticSnapshot) {
-      scatterProg = clamp((nowSec - scatterStart) / 0.85);
-      if (scatterProg >= 1) startGather(true);
-    }
-
-    if (!staticSnapshot && mode === 'gather' && !hasSettled && elapsed > 2.35) {
-      hasSettled = true;
-      note.style.opacity = 1;
-      showWhisper(WHISPERS[whisperIdx]);
-      triggerBlink(nowSec + 0.35);
-    }
-
-    if (!staticSnapshot && mode === 'gather' && hasSettled && nowSec >= nextAutoBlink) {
-      triggerBlink(nowSec);
-      nextAutoBlink = nowSec + 4.4 + Math.random() * 2.8;
-    }
-
-    let blinkAmt = 0;
-    if (!staticSnapshot && mode === 'gather') {
-      for (let i = blinkStarts.length - 1; i >= 0; i--) {
-        const b = blinkPulse(nowSec, blinkStarts[i]);
-        if (b > blinkAmt) blinkAmt = b;
-        if (nowSec - blinkStarts[i] > 0.65) blinkStarts.splice(i, 1);
-      }
-    }
-
-    curPx += (targetPx - curPx) * min(1, dt * 4.5);
-    curPy += (targetPy - curPy) * min(1, dt * 4.5);
-    const floatY = staticSnapshot ? 0 : sin(nowSec * 0.85) * 3.5;
-    const cx = view.cx + curPx;
-    const cy = view.cy + curPy + floatY;
-    const sc = view.scale;
-
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      if (nowSec - ripples[i].born > 1.45) ripples.splice(i, 1);
-    }
-
-    // 3. Draw luminous ASCII face constellation
-    ink.save();
-    ink.resetTransform();
-    ink.clearRect(0, 0, gazeCanvas.width, gazeCanvas.height);
-    ink.scale(dpr, dpr);
-
-    // Soft warm optical halos behind eyes, sunlit nose bridge, bindi, and tiny nose stud
-    const haloStrength = staticSnapshot ? 1 : clamp((elapsed - 0.8) / 1.5) * (1 - scatterProg);
-    if (haloStrength > 0.01) {
-      const rEye = artW * sc * 0.24;
-      glow(ink, cx + ((42.5 / eyeCols - 0.5) * artW) * sc, cy + ((25.0 / eyeRows - 0.5) * artH) * sc, rEye, theme.eyeHalo, 0.14 * haloStrength);
-      glow(ink, cx + ((107.0 / eyeCols - 0.5) * artW) * sc, cy + ((30.0 / eyeRows - 0.5) * artH) * sc, rEye * 0.80, theme.eyeHalo, 0.12 * haloStrength);
-      glow(ink, cx + ((92.0 / eyeCols - 0.5) * artW) * sc, cy + ((43.5 / eyeRows - 0.5) * artH) * sc, rEye * 0.72, theme.noseHalo, 0.10 * haloStrength);
-
-      const jewelPulse = 0.84 + 0.16 * sin(nowSec * 2.7);
-      const bx = cx + ((91.5 / eyeCols - 0.5) * artW) * sc;
-      const by = cy + ((17.0 / eyeRows - 0.5) * artH) * sc;
-      glow(ink, bx, by, rEye * 0.25, theme.jewelHalo, 0.22 * haloStrength * jewelPulse);
-
-      const sx = cx + ((75.5 / eyeCols - 0.5) * artW) * sc;
-      const sy = cy + ((49.0 / eyeRows - 0.5) * artH) * sc;
-      glow(ink, sx, sy, rEye * 0.24, theme.jewelHalo, 0.22 * haloStrength * (0.84 + 0.16 * sin(nowSec * 2.7 + 1.8)));
-    }
-
-    ink.globalCompositeOperation = 'lighter';
-    const baseSize = 23.8 * sc;
-    const touchRadius = max(62, min(w, h) * 0.14);
-
-    for (const p of nodes) {
-      let flight = 0;
-      if (!staticSnapshot) {
-        if (mode === 'scatter') {
-          flight = scatterProg * scatterProg;
-        } else {
-          const prog = clamp((elapsed - p.gatherDelay) / p.gatherDur);
-          flight = 1 - (1 - pow(1 - prog, 3.2));
-        }
-      }
-
-      let lidVis = 1;
-      if (p.eyeSlot >= 0 && blinkAmt > 0 && flight < 0.15) {
-        lidVis = clamp((p.eyeSlot - (blinkAmt * 1.12 - 0.08)) / 0.22);
-        if (lidVis <= 0.01) continue;
-      }
-
-      const angleShift = flight * p.swirl;
-      const ca = cos(angleShift), sa = sin(angleShift);
-      const rx = p.sx * ca - p.sy * sa;
-      const ry = p.sx * sa + p.sy * ca;
-
-      const dip = p.browDip * blinkAmt * 4.5 * sc * (1 - flight);
-      let px = cx + p.x * sc + rx * view.span * flight;
-      let py = cy + p.y * sc + dip + ry * view.span * flight;
-
-      if (!staticSnapshot && flight < 0.08) {
-        if (pointerActive) {
-          const dx = px + p.ox - ptrX;
-          const dy = py + p.oy - ptrY;
-          const d = hypot(dx, dy);
-          if (d < touchRadius && d > 0.001) {
-            const force = (1 - d / touchRadius);
-            const push = (pointerDown ? 320 : 125) * force * force * dt;
-            p.vx += ((dx / d) * push - (dy / d) * push * 0.42);
-            p.vy += ((dy / d) * push + (dx / d) * push * 0.42);
-            p.glowBoost = max(p.glowBoost, force * (pointerDown ? 1.0 : 0.55));
-          }
-        }
-        const kSpring = 18.0;
-        const damp = Math.pow(0.03, dt);
-        p.vx = (p.vx - p.ox * kSpring * dt) * damp;
-        p.vy = (p.vy - p.oy * kSpring * dt) * damp;
-        p.ox += p.vx * dt;
-        p.oy += p.vy * dt;
-        p.glowBoost = max(0, p.glowBoost - dt * 1.8);
-      }
-
-      px += p.ox;
-      py += p.oy;
-
-      let ripBoost = 0;
-      for (const rip of ripples) {
-        const rdt = nowSec - rip.born;
-        const rd = hypot(px - rip.x, py - rip.y);
-        const waveR = rdt * max(w, h) * 0.55;
-        const band = 1 - abs(rd - waveR) / 72;
-        if (band > 0) {
-          ripBoost = max(ripBoost, band * band * clamp(1 - rdt / 1.45));
-        }
-      }
-
-      const glint = staticSnapshot ? 1 : (p.spark ? (0.86 + 0.22 * sin(nowSec * 3.6 + p.phase)) : (0.94 + 0.06 * sin(nowSec * p.freq + p.phase)));
-      const flightAlpha = flight > 0.001 ? clamp(0.32 + 0.68 * (1 - flight)) : 1;
-      const size = baseSize * (1 + 0.35 * flight + 0.16 * max(p.glowBoost, ripBoost));
-      const atlasRow = p.isJewel ? 2 : (max(p.glowBoost, ripBoost) > 0.42 ? 3 : p.row);
-
-      ink.globalAlpha = clamp((0.76 + 0.24 * (p.lvl / 12)) * flightAlpha * glint * lidVis + max(p.glowBoost, ripBoost) * 0.35);
-      ink.drawImage(atlas, p.lvl * 32, atlasRow * 32, 32, 32, px - size / 2, py - size / 2, size, size);
-    }
-
-    // Sweeping luminous lash line during anatomical blink
-    if (blinkAmt > 0.03 && !staticSnapshot && mode === 'gather') {
-      const lidAlpha = clamp(blinkAmt * 1.35);
-      for (const s of eyeSockets) {
-        const cStart = ceil(s.c0 - s.rx + 1);
-        const cEnd = floor(s.c0 + s.rx - 1);
-        for (let c = cStart; c <= cEnd; c++) {
-          const sb = socketBounds(s, c + 0.5);
-          if (!sb) continue;
-          const arch = 1 - sb.u * sb.u;
-          const rLid = lerp(sb.top, sb.bot - 0.25 * arch, blinkAmt);
-          const lx = cx + (((c + 0.5) / eyeCols - 0.5) * artW) * sc;
-          const ly = cy + ((rLid / eyeRows - 0.5) * artH) * sc;
-          const edgeFade = clamp(arch * 2.2);
-
-          for (let k = 1; k <= 2; k++) {
-            const rSkin = rLid - k * 1.05;
-            if (rSkin < sb.top - 0.2) break;
-            const sy = cy + ((rSkin / eyeRows - 0.5) * artH) * sc;
-            ink.globalAlpha = lidAlpha * edgeFade * 0.28 * (1 - k * 0.25);
-            ink.drawImage(atlas, 3 * 32, 0, 32, 32, lx - baseSize * 0.45, sy - baseSize * 0.45, baseSize * 0.9, baseSize * 0.9);
-          }
-          const lashLvl = arch > 0.45 ? 8 : 6;
-          ink.globalAlpha = lidAlpha * edgeFade * 0.88;
-          ink.drawImage(atlas, lashLvl * 32, 0, 32, 32, lx - baseSize * 0.5, ly - baseSize * 0.5, baseSize, baseSize);
-        }
-      }
-    }
-    ink.restore();
-
-    // 4. Touch halos & stardust bursts
+  function paintSparks(dt, nowSec) {
     sparksCtx.save();
     sparksCtx.resetTransform();
     sparksCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
@@ -1129,15 +1392,36 @@
 
     for (let i = halos.length - 1; i >= 0; i--) {
       const hObj = halos[i];
-      const p = (nowSec - hObj.born) / 0.8;
+      const p = (nowSec - hObj.born) / 0.78;
       if (p >= 1) { halos.splice(i, 1); continue; }
       const r = hObj.maxR * (1 - (1 - p) ** 3);
       sparksCtx.beginPath();
       sparksCtx.arc(hObj.x, hObj.y, r, 0, TAU);
-      sparksCtx.strokeStyle = theme.accentBright;
+      sparksCtx.strokeStyle = theme.roseBright;
       sparksCtx.globalAlpha = (1 - p) * 0.34;
       sparksCtx.lineWidth = 1.4 * (1 - p) + 0.4;
       sparksCtx.stroke();
+    }
+
+    for (const m of motes) {
+      if (!paused && !still.matches) {
+        m.x += (m.vx + sin(nowSec * m.freq + m.phase) * 8) * dt;
+        m.y += m.vy * dt;
+        if (m.y < -20) { m.y = h + 16; m.x = Math.random() * w; }
+        if (m.x < -20) m.x = w + 16;
+        if (m.x > w + 20) m.x = -16;
+      }
+      const pulse = 0.55 + 0.45 * sin(nowSec * (m.freq * 1.4) + m.phase);
+      sparksCtx.globalAlpha = m.alpha * pulse;
+      sparksCtx.fillStyle = m.warm ? theme.sparkA : theme.sparkB;
+      if (m.char) {
+        sparksCtx.font = '400 ' + m.size.toFixed(1) + 'px ' + mono;
+        sparksCtx.fillText(m.char, m.x, m.y);
+      } else {
+        sparksCtx.beginPath();
+        sparksCtx.arc(m.x, m.y, m.size, 0, TAU);
+        sparksCtx.fill();
+      }
     }
 
     for (let i = bursts.length - 1; i >= 0; i--) {
@@ -1150,10 +1434,14 @@
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       sparksCtx.globalAlpha = clamp(sin(PI * min(1, p * 1.15)) * (1 - p * 0.55));
-      sparksCtx.fillStyle = b.warm ? theme.sparkA : theme.accentBright;
+      sparksCtx.fillStyle = b.warm ? theme.sparkA : theme.roseBright;
       if (b.char) {
+        sparksCtx.save();
+        sparksCtx.translate(b.x, b.y);
+        sparksCtx.rotate(b.rot);
         sparksCtx.font = '500 ' + b.size.toFixed(1) + 'px ' + mono;
-        sparksCtx.fillText(b.char, b.x, b.y);
+        sparksCtx.fillText(b.char, 0, 0);
+        sparksCtx.restore();
       } else {
         sparksCtx.beginPath();
         sparksCtx.arc(b.x, b.y, b.size * (1 - p * 0.4), 0, TAU);
@@ -1163,15 +1451,24 @@
     sparksCtx.restore();
   }
 
-  function loop(ts) {
-    if (paused || still.matches) return;
-    const dt = prevTs ? min(0.05, max(0.001, (ts - prevTs) / 1000)) : 0.016;
-    prevTs = ts;
-    renderFrame(dt, ts / 1000, false);
-    frame = requestAnimationFrame(loop);
+  let targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
+
+  let paused = false;
+  let frame = 0;
+  let start = 0;
+  let lastAge = -1;
+  let prevTick = 0;
+  const dirtyHeads = new Set();
+
+  function rippleAllFlowers() {
+    const nowSec = performance.now() / 1000;
+    heads.forEach((head, idx) => {
+      head.ripples.push({ u: 0.5, v: 0.5, born: nowSec + idx * 0.14 });
+      emitBurst(head.cx, head.cy, 18, 1.1);
+    });
   }
 
-  function applyTheme(key, chime = false) {
+  function applyTheme(key, replay = false) {
     currentThemeKey = key;
     theme = THEMES[key];
     const root = document.documentElement.style;
@@ -1180,103 +1477,277 @@
     root.setProperty('--bg-edge', theme.bgEdge);
     root.setProperty('--aura-a', theme.auraA);
     root.setProperty('--aura-b', theme.auraB);
-    root.setProperty('--ink-accent', theme.accent);
-    root.setProperty('--ink-accent-bright', theme.accentBright);
+    root.setProperty('--ink-rose', theme.rose);
+    root.setProperty('--ink-rose-bright', theme.roseBright);
     if (themeMeta) themeMeta.setAttribute('content', theme.themeColor);
     swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.theme === key)));
-    rebuildAtlas();
-    if (chime) {
-      ripples.push({ x: view.cx, y: view.cy, born: performance.now() / 1000 });
-      playBlinkChord();
-    }
-    if (still.matches || paused) {
-      renderFrame(0.016, performance.now() / 1000, true);
+    if (replay) {
+      arrangement = shuffle();
+      w = 0;
+      draw();
+      playBloomChord();
     }
   }
 
-  let downX = 0, downY = 0, lastTrail = 0;
-  scene.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    pointerDown = true;
-    pointerActive = true;
-    scene.classList.add('dragging');
-    const rect = scene.getBoundingClientRect();
-    ptrX = downX = e.clientX - rect.left;
-    ptrY = downY = e.clientY - rect.top;
-  });
+  function play(intro) {
+    cancelAnimationFrame(frame);
+    const now = performance.now();
+    start = now - (intro && !still.matches ? 0 : 2800);
+    lastAge = -1;
+    prevTick = now;
+    dirtyHeads.clear();
 
-  window.addEventListener('pointerup', e => {
-    if (!pointerDown) return;
-    pointerDown = false;
-    scene.classList.remove('dragging');
-    if (e.pointerType !== 'mouse') pointerActive = false;
+    if (still.matches) {
+      paintStems(3);
+      heads.forEach(restore);
+      promptBar.style.opacity = 1;
+      paintSparks(0, now / 1000);
+      return;
+    }
 
+    function tick(ts) {
+      if (paused) return;
+      const dt = min(0.05, max(0.001, (ts - prevTick) / 1000));
+      prevTick = ts;
+      const nowSec = ts / 1000;
+      const age = max(0, (ts - start) / 1000);
+
+      if (lastAge < 1.35) paintStems(age);
+      if (lastAge < 2.75) {
+        heads.forEach((head, id) => {
+          const openAt = .30 + .24 * id;
+          if (lastAge >= openAt + 1.85) return;
+          if (age >= openAt + 1.85) restore(head);
+          else paintHead(head, age - openAt);
+        });
+        if (!matchCard.classList.contains('open')) {
+          promptBar.style.opacity = clamp((age - 1.65) / .75);
+        }
+      }
+      lastAge = age;
+
+      if (age >= 2.75) {
+        const cycle = (age - 3.15) / 3.55;
+        const elapsed = (cycle - floor(cycle)) * 3.55;
+        const ambientIdx = cycle >= 0 && elapsed < 2.15 ? floor(cycle) % 3 : -1;
+
+        heads.forEach((head, idx) => {
+          const amb = idx === ambientIdx ? elapsed : -1;
+          const drew = renderFlowerEffects(head, amb, nowSec);
+          if (drew) {
+            dirtyHeads.add(idx);
+          } else if (dirtyHeads.has(idx)) {
+            restore(head);
+            dirtyHeads.delete(idx);
+          }
+        });
+      }
+
+      curPx += (targetPx - curPx) * min(1, dt * 4.5);
+      curPy += (targetPy - curPy) * min(1, dt * 4.5);
+      if (abs(curPx) > 0.05 || abs(curPy) > 0.05) {
+        stageLayer.style.transform = `translate3d(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px, 0)`;
+      }
+
+      paintSparks(dt, nowSec);
+      frame = requestAnimationFrame(tick);
+    }
+
+    frame = requestAnimationFrame(tick);
+  }
+
+  let w = 0, h = 0, dpr = 0;
+  function draw() {
+    const width = scene.clientWidth, height = scene.clientHeight, aspect = width / height;
+    if (!width || !height) return;
+    const ratio = min(window.devicePixelRatio || 1, 2.5, 4096 / max(width, height));
+    if (w === width && h === height && dpr === ratio) return;
+    const first = !w;
+    w = width; h = height; dpr = ratio;
+
+    const portrait = clamp((1 - aspect) / .54);
+    const unit = min(width / lerp(1000, 700, portrait), height / 1000);
+    const extent = height / unit, extra = extent - 1000;
+    const end = .795 * extent;
+    const points = [
+      [lerp(-24, -26, portrait), 286 + .072 * extra, lerp(1.04, .92, portrait)],
+      [lerp(240, 114, portrait), 482 + .16 * extra + 24 * sin(PI * portrait), lerp(.78, .70, portrait)],
+      [lerp(-234, -104, portrait), 556 + .33 * extra, lerp(.84, .74, portrait)]
+    ];
+    const font = max(6.4, unit * 11.7);
+    const grid = { unit, ratio, dx: font * .605, dy: font * .99, font };
+
+    garden.width = Math.round(width * ratio);
+    garden.height = Math.round(height * ratio);
+    sparksCanvas.width = Math.round(width * ratio);
+    sparksCanvas.height = Math.round(height * ratio);
+
+    const ctx = garden.getContext('2d');
+    ctx.scale(unit * ratio, unit * ratio);
+    ctx.translate(width / (2 * unit), 0);
+
+    stems(ctx, points, end, grid);
+    heads.length = 0;
+    flowers.forEach((canvas, id) => {
+      const [x, y, z] = points[id];
+      bouquetHead(canvas, id, width / 2 + x * unit, y * unit, z, grid);
+    });
+    sparkles(width, height, unit, portrait);
+    initMotes(width, height);
+    play(first);
+  }
+
+  // Interactive petal taps & stardust trails
+  function handleBloomInteraction(clientX, clientY) {
+    if (paused) return;
     const rect = scene.getBoundingClientRect();
-    const ux = e.clientX - rect.left;
-    const uy = e.clientY - rect.top;
-    if (hypot(ux - downX, uy - downY) < 16 && !paused) {
-      const nowSec = performance.now() / 1000;
-      triggerBlink(nowSec);
-      ripples.push({ x: ux, y: uy, born: nowSec });
-      emitBurst(ux, uy, 18, 1.05);
-      playBlinkChord();
-      if (hasSettled) {
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const nowSec = performance.now() / 1000;
+
+    let hitHead = null;
+    let bestDist = Infinity;
+    for (const head of heads) {
+      const d = hypot(x - head.cx, y - head.cy);
+      if (d < head.radius * 1.18 && d < bestDist) {
+        bestDist = d;
+        hitHead = head;
+      }
+    }
+
+    if (hitHead) {
+      const u = clamp((x - (hitHead.cx - hitHead.diameter / 2)) / hitHead.diameter);
+      const v = clamp((y - (hitHead.cy - hitHead.diameter / 2)) / hitHead.diameter);
+      hitHead.ripples.push({ u, v, born: nowSec });
+      emitBurst(x, y, 20, 1.15);
+      playFlowerChord(hitHead.id);
+      if (!matchCard.classList.contains('open')) {
         whisperIdx = (whisperIdx + 1) % WHISPERS.length;
         showWhisper(WHISPERS[whisperIdx]);
       }
+    } else {
+      emitBurst(x, y, 14, 0.85);
+      if (soundEnabled) {
+        playChime(SCALE[Math.floor(Math.random() * SCALE.length)], 0, 0.045, 1.3);
+      }
     }
+  }
+
+  let pointerDown = false;
+  let lastTrailTime = 0;
+  scene.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, .match-card')) return;
+    pointerDown = true;
+    handleBloomInteraction(e.clientX, e.clientY);
   });
 
-  window.addEventListener('pointercancel', () => {
-    pointerDown = false;
-    pointerActive = false;
-    scene.classList.remove('dragging');
-  });
+  window.addEventListener('pointerup', () => { pointerDown = false; });
+  window.addEventListener('pointercancel', () => { pointerDown = false; });
 
   scene.addEventListener('pointermove', e => {
     if (paused || still.matches) return;
-    const rect = scene.getBoundingClientRect();
-    ptrX = e.clientX - rect.left;
-    ptrY = e.clientY - rect.top;
-    pointerActive = true;
-
     if (e.pointerType === 'mouse') {
-      const nx = (ptrX / max(1, w) - 0.5) * 2;
-      const ny = (ptrY / max(1, h) - 0.5) * 2;
-      targetPx = -nx * 9;
-      targetPy = -ny * 6;
+      const nx = (e.clientX / max(1, w) - 0.5) * 2;
+      const ny = (e.clientY / max(1, h) - 0.5) * 2;
+      targetPx = -nx * 7;
+      targetPy = -ny * 5;
     }
-
     if (pointerDown || e.pointerType === 'mouse') {
       const now = performance.now();
-      const interval = pointerDown ? 26 : 95;
-      if (now - lastTrail > interval) {
-        lastTrail = now;
-        emitTrail(ptrX, ptrY);
-        if (pointerDown && soundEnabled && now - lastDragNote > 170) {
+      const interval = pointerDown ? 28 : 95;
+      if (now - lastTrailTime > interval) {
+        lastTrailTime = now;
+        const rect = scene.getBoundingClientRect();
+        emitTrail(e.clientX - rect.left, e.clientY - rect.top);
+        if (pointerDown && soundEnabled && now - lastDragNote > 180) {
           lastDragNote = now;
-          const idx = floor(clamp(1 - ptrY / max(1, h)) * (SCALE.length - 1));
+          const idx = floor(clamp(1 - e.clientY / max(1, h)) * (SCALE.length - 1));
           playChime(SCALE[idx], 0, 0.028, 0.9);
         }
       }
     }
   });
 
-  scene.addEventListener('pointerleave', () => {
-    if (!pointerDown) pointerActive = false;
-    targetPx = 0;
-    targetPy = 0;
+  // Subtle "match with me?" reveal card interactions
+  function openCard() {
+    promptBar.classList.add('hidden');
+    matchCard.classList.add('open');
+    matchCard.setAttribute('aria-hidden', 'false');
+    revealBtn.setAttribute('aria-expanded', 'true');
+    rippleAllFlowers();
+    playBloomChord();
+  }
+
+  function closeCard() {
+    matchCard.classList.remove('open');
+    matchCard.setAttribute('aria-hidden', 'true');
+    promptBar.classList.remove('hidden');
+    promptBar.style.opacity = 1;
+    revealBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  revealBtn.addEventListener('click', openCard);
+  cardClose.addEventListener('click', closeCard);
+
+  let teaseStep = 0;
+  const TEASES = [
+    {
+      sub: 'they literally never wilt — and try switching the lily shades up top.',
+      btn: 'still thinking…'
+    },
+    {
+      sub: 'i also bring real flowers on date one, not just glowing code.',
+      btn: 'tempting…'
+    },
+    {
+      sub: 'look, even the lilies are rooting for us at this point.',
+      btn: 'okay fine, yes <3'
+    }
+  ];
+
+  function celebrateYes() {
+    rippleAllFlowers();
+    setTimeout(rippleAllFlowers, 420);
+    playCelebrationChord();
+    askSetup.textContent = 'best decision of the day.';
+    askHeading.innerHTML = 'go hit <span>match</span> on hinge &lt;3';
+    choicesEl.style.display = 'none';
+    cardSub.textContent = 'i owe you real lilies too.';
+  }
+
+  btnYes.addEventListener('click', celebrateYes);
+
+  btnTease.addEventListener('click', () => {
+    if (teaseStep >= TEASES.length) {
+      celebrateYes();
+      return;
+    }
+    const step = TEASES[teaseStep++];
+    cardSub.textContent = step.sub;
+    btnTease.textContent = step.btn;
+    rippleAllFlowers();
+    playFlowerChord(teaseStep);
   });
 
+  replayBtn.addEventListener('click', () => {
+    if (paused) setPaused(false);
+    arrangement = shuffle();
+    w = 0;
+    draw();
+    emitBurst(w / 2, h * 0.42, 24, 1.3);
+    playBloomChord();
+  });
+
+  // Top controls
   swatches.forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.theme;
       if (key === currentThemeKey) return;
       applyTheme(key, true);
       const labels = {
-        golden: 'golden hour — warm as late afternoon sunlight',
-        rose: 'rose velvet — soft shimmer in the dark',
-        starlight: 'starlight — silver glow under a midnight sky'
+        stargazer: 'stargazer pink — glowing just for you',
+        moonlight: 'moonlight white — quiet and luminous',
+        golden: 'golden hour — warm as late afternoon light'
       };
       showWhisper(labels[key]);
     });
@@ -1287,7 +1758,7 @@
     soundBtn.setAttribute('aria-pressed', String(soundEnabled));
     if (soundEnabled) {
       ensureAudio();
-      playGatherChord();
+      playBloomChord();
     }
   });
 
@@ -1299,9 +1770,9 @@
     pauseIcon.innerHTML = paused
       ? '<polygon points="8,6 19,12 8,18" fill="currentColor" stroke="none"/>'
       : '<line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/>';
-    if (!paused && !still.matches) {
-      prevTs = 0;
-      frame = requestAnimationFrame(loop);
+    if (!paused) {
+      prevTick = performance.now();
+      play(false);
     } else {
       cancelAnimationFrame(frame);
     }
@@ -1309,45 +1780,25 @@
 
   pauseBtn.addEventListener('click', () => setPaused(!paused));
 
-  note.addEventListener('click', () => {
-    if (paused) setPaused(false);
-    triggerScatterReplay();
-  });
-
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
     } else if (!paused && !still.matches) {
-      prevTs = 0;
-      frame = requestAnimationFrame(loop);
+      prevTick = performance.now();
+      play(false);
     }
   });
 
-  still.addEventListener('change', () => {
-    cancelAnimationFrame(frame);
-    if (still.matches) {
-      note.style.opacity = 1;
-      whisperEl.textContent = WHISPERS[0];
-      renderFrame(0.016, performance.now() / 1000, true);
-    } else if (!paused) {
-      startGather(false);
-      prevTs = 0;
-      frame = requestAnimationFrame(loop);
-    }
-  });
+  still.addEventListener('change', () => play(false));
 
-  let resizeTimer = 0;
+  let resize = 0;
   window.addEventListener('resize', () => {
-    cancelAnimationFrame(resizeTimer);
-    resizeTimer = requestAnimationFrame(resize);
+    cancelAnimationFrame(resize);
+    resize = requestAnimationFrame(draw);
   });
 
-  applyTheme('golden', false);
-  resize();
-  startGather(false);
-  if (!still.matches) {
-    frame = requestAnimationFrame(loop);
-  }
+  applyTheme('stargazer', false);
+  draw();
 })();
 </script>
 </body>
